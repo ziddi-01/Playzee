@@ -1,5 +1,3 @@
-
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,1289 +5,1061 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>PlayZee</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg1: #cfb5f8; --bg2: #e6d4fc; --bg3: #f5ecff;
-      --glass: rgba(255, 255, 255, 0.65); --glass-strong: rgba(255, 255, 255, 0.9);
-      --border: rgba(255, 255, 255, 0.94); --text: #2c1654; --muted: #6c4f99;
-      --accent: #7c3aed; --accent2: #d946ef; --gold: #d97706;
-      --serif: "Playfair Display", Georgia, serif;
-      --shadow: 0 8px 24px rgba(74, 35, 118, 0.12);
+      --bg-grad: linear-gradient(180deg, #c9a7ff 0%, #ead8ff 28%, #fdf7ff 58%, #e4ccff 100%);
+      --glass: rgba(255, 255, 255, 0.62);
+      --glass-strong: rgba(255, 255, 255, 0.84);
+      --border: rgba(255, 255, 255, 0.9);
+      --primary: #7c3aed;
+      --text: #3b1d6a;
+      --muted: #6d4fa0;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --gold: #d97706;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
-      background: linear-gradient(135deg, #5b4bc4, #9f84f7, #e3d1fc);
-      min-height: 100vh; display: flex; justify-content: center; align-items: center; color: var(--text);
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-grad);
+      color: var(--text);
+      min-height: 100vh;
+      max-width: 480px;
+      margin: 0 auto;
+      position: relative;
+      overflow-x: hidden;
+      background-attachment: fixed;
     }
-    .app-shell {
-      width: 100%; max-width: 430px; height: 100vh; max-height: 920px;
+    body::before {
+      content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
       background:
-        radial-gradient(circle at 18% 12%, rgba(255,255,255,0.7) 0%, transparent 42%),
-        radial-gradient(circle at 85% 28%, rgba(216,180,254,0.55) 0%, transparent 42%),
-        linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 52%, var(--bg3) 100%);
-      position: relative; overflow: hidden; display: flex; flex-direction: column;
-      box-shadow: 0 24px 64px rgba(34, 15, 70, 0.36);
+        radial-gradient(circle at 18% 12%, rgba(255,255,255,0.65) 0%, transparent 32%),
+        radial-gradient(circle at 82% 24%, rgba(216,180,254,0.45) 0%, transparent 38%),
+        radial-gradient(circle at 50% 80%, rgba(255,255,255,0.5) 0%, transparent 45%);
     }
-    .screen { display: none; flex: 1; flex-direction: column; overflow: hidden; position: relative; }
-    .screen.active { display: flex; }
-    .scroll-area { flex: 1; overflow-y: auto; padding: 12px 14px 86px; }
-    .scroll-area::-webkit-scrollbar { width: 0; height: 0; }
-    .glass-card {
-      background: var(--glass); border: 1.5px solid var(--border);
-      backdrop-filter: blur(16px); border-radius: 18px; padding: 12px 14px;
-      margin-bottom: 10px; box-shadow: var(--shadow);
+
+    /* TOP MOVING RED PACKET STRIP */
+    #rpStripWrap {
+      position: fixed; top: 8px; left: 50%; transform: translateX(-50%);
+      width: 96%; max-width: 460px; height: 32px;
+      background: linear-gradient(90deg, #dc2626, #ef4444, #b91c1c);
+      border-radius: 999px; overflow: hidden; display: none; align-items: center;
+      z-index: 2500; box-shadow: 0 4px 14px rgba(220,38,38,0.45); border: 1px solid #fecaca;
     }
-    .top-header { padding: 14px 16px 10px; display: flex; justify-content: space-between; align-items: center; font-weight: 900; font-size: 20px; }
-    .icon-circle {
-      width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--border);
-      background: var(--glass-strong); color: var(--text); display: flex; align-items: center; justify-content: center;
-      font-size: 16px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 12px rgba(74,35,118,0.1);
+    #rpStripText {
+      white-space: nowrap; color: #fff; font-size: 12.5px; font-weight: 800;
+      padding-left: 100%; animation: rpMarquee 10s linear forwards;
+      display: flex; align-items: center; gap: 8px;
     }
-    .pill-btn {
-      border: none; background: linear-gradient(135deg, var(--accent), var(--accent2));
-      color: #fff; padding: 6px 12px; border-radius: 99px; font-weight: 800; font-size: 11.5px; cursor: pointer;
+    @keyframes rpMarquee { 0% { transform: translateX(0); } 100% { transform: translateX(-185%); } }
+    .rp-join { background: #fde047; color: #7f1d1d; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 900; border: none; cursor: pointer; }
+
+    /* VIP ENTRY BANNER & NON-VIP BOTTOM-LEFT ENTRY */
+    #vipEntryBanner {
+      position: fixed; top: 56px; left: 50%; transform: translateX(-50%);
+      background: linear-gradient(90deg, #7c3aed, #ec4899, #f59e0b); color: #fff;
+      padding: 8px 18px; border-radius: 999px; font-size: 13px; font-weight: 900;
+      z-index: 2400; display: none; box-shadow: 0 6px 20px rgba(124,58,237,0.45);
+      border: 1.5px solid #fef08a; white-space: nowrap;
     }
-    .btn-main {
-      width: 100%; border: none; background: linear-gradient(135deg, #6366f1, #ec4899);
-      color: #fff; padding: 11px; border-radius: 99px; font-weight: 800; font-size: 13.5px; cursor: pointer;
+    #nonVipEntry {
+      position: fixed; bottom: 82px; left: 12px; background: rgba(30,16,53,0.75);
+      color: #fff; padding: 4px 10px; border-radius: 999px; font-size: 11px;
+      font-weight: 700; z-index: 2400; display: none;
     }
-    .auth-input {
-      width: 100%; padding: 10px 13px; border-radius: 12px; border: 1.5px solid #fff;
-      background: rgba(255,255,255,0.9); color: var(--text); font-size: 13px; margin-bottom: 9px; outline: none;
+
+    /* DRAGGABLE MINIMIZED FLOATING RIBBON */
+    #floatingRoomRibbon {
+      position: fixed; right: 12px; bottom: 96px; z-index: 2300;
+      background: linear-gradient(135deg, #7c3aed, #ec4899); color: #fff;
+      border-radius: 999px; padding: 6px 10px 6px 6px;
+      display: none; align-items: center; gap: 8px;
+      box-shadow: 0 8px 22px rgba(91,33,182,0.4); border: 1.5px solid #fff;
+      cursor: grab; touch-action: none; user-select: none;
     }
-    .quick-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin: 6px 0 14px; }
-    .quick-pill { background: var(--glass); border: 1.5px solid var(--border); border-radius: 18px; padding: 10px 6px; text-align: center; cursor: pointer; box-shadow: var(--shadow); }
-    .quick-pill .lbl { font-size: 11.5px; font-weight: 800; margin-top: 3px; }
-    .game-banner {
-      border-radius: 20px; border: 1.6px solid #fff; padding: 12px 16px 12px 20px; margin-bottom: 10px;
-      display: flex; justify-content: space-between; align-items: center; cursor: pointer; box-shadow: var(--shadow);
-      height: 88px; position: relative; overflow: hidden;
+    #floatingRoomRibbon .pfp {
+      width: 32px; height: 32px; border-radius: 50%; background: #fff; color: var(--primary);
+      display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 14px;
     }
+    #floatingRoomRibbon .close-rib {
+      background: rgba(0,0,0,0.3); border: none; color: #fff; width: 20px; height: 20px;
+      border-radius: 50%; font-size: 12px; font-weight: 900; cursor: pointer;
+    }
+
+    .screen { display: none; position: relative; z-index: 1; padding: 14px 14px 96px; min-height: 100vh; }
+    .screen.active { display: block; }
+    .glass {
+      background: var(--glass); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1.5px solid var(--border); box-shadow: 0 6px 20px rgba(91, 33, 182, 0.08);
+    }
+
+    /* TAB 1: PLAYZEE */
+    .top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .profile-left { display: flex; align-items: center; gap: 10px; }
+    .avatar-ring { width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(135deg, #7c3aed, #ec4899); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 900; font-size: 18px; border: 2px solid #fff; cursor: pointer; }
+    .gold-pill { display: flex; align-items: center; gap: 7px; background: var(--glass-strong); border: 1.5px solid var(--border); padding: 5px 10px 5px 7px; border-radius: 999px; font-weight: 800; font-size: 13.5px; cursor: pointer; }
+    .gold-coin { width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #fef08a, #f59e0b); display: flex; align-items: center; justify-content: center; font-size: 12px; }
+    .plus-mini { width: 20px; height: 20px; border-radius: 50%; background: #e9d5ff; color: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: 900; }
+    .event-bell { display: flex; flex-direction: column; align-items: center; cursor: pointer; position: relative; font-size: 11px; font-weight: 800; }
+    .event-bell .dot { position: absolute; top: -2px; right: 2px; width: 9px; height: 9px; background: #ef4444; border-radius: 50%; border: 1.5px solid #fff; }
+    .quick-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+    .quick-btn { border-radius: 20px; padding: 12px 6px; text-align: center; cursor: pointer; font-size: 12px; font-weight: 800; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+    .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .section-head h2 { font-family: 'Playfair Display', serif; font-size: 28px; }
+    .room-pill { padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .game-card-full { border-radius: 22px; padding: 18px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; border: 1.5px solid rgba(255,255,255,0.85); box-shadow: 0 8px 20px rgba(91,33,182,0.12); }
+    .game-card-full h3 { font-family: 'Playfair Display', serif; font-size: 22px; line-height: 1.1; }
     .game-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
-    .game-tile {
-      border-radius: 20px; border: 1.6px solid #fff; padding: 10px 10px 10px 14px;
-      display: flex; justify-content: space-between; align-items: center; cursor: pointer;
-      box-shadow: var(--shadow); height: 78px; position: relative; overflow: hidden;
-    }
-    .game-title { font-family: var(--serif); font-weight: 700; font-size: 18px; line-height: 1.06; color: var(--text); z-index: 2; }
-    .game-banner .game-title { font-size: 24px; }
-    .game-title em { font-style: italic; }
-    .game-svg { z-index: 1; flex-shrink: 0; filter: drop-shadow(0 6px 10px rgba(44,22,84,0.22)); }
-    .game-arrow {
-      position: absolute; right: 10px; bottom: 10px; width: 22px; height: 22px; border-radius: 50%;
-      background: rgba(255,255,255,0.9); display: flex; align-items: center; justify-content: center;
-      font-size: 13px; font-weight: 900; z-index: 3;
-    }
+    .game-card-half { border-radius: 20px; padding: 14px; min-height: 86px; display: flex; flex-direction: column; justify-content: center; cursor: pointer; border: 1.5px solid rgba(255,255,255,0.85); position: relative; }
+    .game-card-half h4 { font-family: 'Playfair Display', serif; font-size: 16.5px; line-height: 1.15; z-index: 2; }
+    .game-emoji { position: absolute; right: 10px; bottom: 8px; font-size: 32px; }
+    .go-circle { width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,0.88); display: flex; align-items: center; justify-content: center; font-weight: 900; }
 
-    .main-tabs { display: flex; gap: 16px; align-items: center; }
-    .main-tab { border: none; background: transparent; font-size: 15px; font-weight: 700; color: var(--muted); cursor: pointer; position: relative; padding-bottom: 4px; }
-    .main-tab.active { font-size: 19px; font-weight: 900; color: var(--text); }
-    .main-tab.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
-    .sub-tabs { display: flex; gap: 10px; align-items: center; margin: 10px 0; overflow-x: auto; }
-    .sub-tabs::-webkit-scrollbar { display: none; }
-    .sub-tab { border: none; background: rgba(124,58,237,0.1); padding: 4px 12px; border-radius: 99px; font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer; white-space: nowrap; }
-    .sub-tab.active { background: var(--accent); color: #fff; }
-    .room-row { display: flex; align-items: center; gap: 12px; cursor: pointer; }
-    .room-icon { width: 46px; height: 46px; border-radius: 14px; background: linear-gradient(135deg, #8b5cf6, #ec4899); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 900; flex-shrink: 0; border: 1.5px solid #fff; }
-    .tag-pill { display: inline-block; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 99px; background: rgba(124,58,237,0.14); color: var(--accent); margin-right: 4px; }
+    /* TAB 2: VOICE ROOM ENTRANCE */
+    .vr-tabs { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .vr-tab-active { font-size: 24px; font-weight: 900; }
+    .vr-tab-muted { font-size: 15px; font-weight: 700; color: var(--primary); opacity: 0.75; margin-left: 10px; }
+    .create-vr { border-radius: 22px; padding: 14px; display: flex; align-items: center; gap: 12px; margin-bottom: 14px; cursor: pointer; }
+    .vr-sub { display: flex; gap: 18px; margin-bottom: 16px; font-size: 14.5px; font-weight: 800; }
+    .vr-sub span { cursor: pointer; padding-bottom: 4px; color: var(--muted); }
+    .vr-sub span.act { color: var(--text); border-bottom: 3px solid var(--primary); }
+    .btn-pill { background: linear-gradient(135deg, #a855f7, #7c3aed); color: #fff; border: none; padding: 10px 22px; border-radius: 999px; font-size: 13px; font-weight: 800; cursor: pointer; }
+    .btn-pill.sm { padding: 6px 13px; font-size: 11.5px; }
+    .btn-pill.red { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+    .btn-pill.gold { background: linear-gradient(135deg, #f59e0b, #d97706); }
 
-    /* Bottom Nav */
+    /* DISCOVER & ME */
+    .disc-row { border-radius: 18px; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; cursor: pointer; font-weight: 800; }
+    .disc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .disc-card { border-radius: 20px; padding: 18px 8px; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 8px; font-weight: 800; font-size: 13px; }
+    .me-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; cursor: pointer; }
+    .me-avatar { width: 62px; height: 62px; border-radius: 18px; background: linear-gradient(135deg, #4c1d95, #a855f7); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 26px; font-weight: 900; border: 2px solid #fff; }
+    .title-badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 10px; font-weight: 900; background: #1e1035; color: #fbbf24; margin-left: 5px; }
+    .me-strip { border-radius: 22px; padding: 14px 8px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px; text-align: center; }
+    .me-strip-item { cursor: pointer; position: relative; font-size: 12px; font-weight: 800; }
+    .me-strip-item .ico { font-size: 28px; margin-bottom: 3px; display: block; }
+    .flash-tag { position: absolute; top: -6px; right: 2px; background: #dc2626; color: #fff; font-size: 8.5px; padding: 2px 5px; border-radius: 999px; font-weight: 800; }
+    .me-list-item { border-radius: 16px; padding: 12px 15px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: 14px; cursor: pointer; }
+    .me-list-left { display: flex; align-items: center; gap: 12px; }
+
+    /* FLOATING BOTTOM NAV */
     .bottom-nav {
-      position: absolute; bottom: 0; left: 0; right: 0; height: 64px;
-      background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(18px);
-      border-top: 1.5px solid #fff; display: flex; justify-content: space-around; align-items: center; z-index: 20;
-      border-radius: 22px 22px 0 0;
+      position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%);
+      width: 94%; max-width: 452px; z-index: 900;
+      background: rgba(255,255,255,0.86); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border: 1.5px solid #fff; border-radius: 28px; padding: 8px 6px 10px;
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      box-shadow: 0 10px 28px rgba(86,48,138,0.16);
     }
-    .nav-btn { border: none; background: transparent; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10.5px; font-weight: 700; cursor: pointer; }
-    .nav-btn.active { color: var(--accent); font-weight: 900; }
+    .nav-item { display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; color: var(--muted); font-size: 10.5px; font-weight: 700; position: relative; padding-bottom: 4px; }
+    .nav-item .ico { font-size: 20px; }
+    .nav-item.active { color: var(--primary); font-weight: 900; }
+    .nav-item.active::after { content: ""; position: absolute; bottom: 0; width: 28px; height: 3px; border-radius: 999px; background: var(--primary); }
 
-    /* Full Ranking Screen */
-    #rankingStage {
-      position: absolute; inset: 0; z-index: 65; display: none; flex-direction: column;
-      background: linear-gradient(180deg, #1b0c3b 0%, #260d3d 48%, #120724 100%); color: #fff;
+    /* FULL VOICE ROOM OVERLAY */
+    #roomOverlay {
+      position: fixed; inset: 0; z-index: 1100; max-width: 480px; margin: 0 auto;
+      background: linear-gradient(180deg, #b88ce8 0%, #ead8ff 30%, #f9f2ff 70%, #e4ccff 100%);
+      display: none; flex-direction: column; padding: 10px 12px 12px; overflow: hidden;
     }
-    .rk-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 8px; }
-    .rk-tabs { display: flex; gap: 16px; overflow-x: auto; padding: 0 16px 8px; border-bottom: 1px solid rgba(255,255,255,0.12); }
-    .rk-tabs::-webkit-scrollbar { display: none; }
-    .rk-tab { font-size: 14px; font-weight: 700; color: rgba(255,255,255,0.6); cursor: pointer; white-space: nowrap; padding-bottom: 5px; }
-    .rk-tab.active { color: #fff; border-bottom: 2.5px solid #f5c542; }
-    .rk-sub-row { display: flex; gap: 8px; padding: 10px 14px; overflow-x: auto; }
-    .rk-sub-row::-webkit-scrollbar { display: none; }
-    .rk-pill { padding: 5px 14px; border-radius: 99px; font-size: 12px; font-weight: 700; background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.8); cursor: pointer; white-space: nowrap; }
-    .rk-pill.active { background: #fff; color: #260d3d; }
-    .rk-podium { display: flex; justify-content: center; align-items: flex-end; gap: 10px; padding: 16px 12px 14px; }
-    .rk-pod { flex: 1; text-align: center; padding: 12px 6px; border-radius: 16px; background: rgba(255,255,255,0.08); border: 1px solid rgba(245,197,66,0.45); }
-    .rk-pod.first { transform: translateY(-10px); border-color: #f5c542; background: linear-gradient(180deg, rgba(245,197,66,0.3), rgba(255,255,255,0.06)); }
-    .rk-av { width: 46px; height: 46px; border-radius: 50%; margin: 0 auto 6px; border: 2px solid #f5c542; display: flex; align-items: center; justify-content: center; font-weight: 800; background: linear-gradient(135deg, #7c3aed, #ec4899); }
-    .rk-row { display: flex; align-items: center; gap: 10px; padding: 9px 12px; margin-bottom: 7px; border-radius: 13px; background: rgba(255,255,255,0.08); font-size: 12.5px; }
-    .rk-sticky { padding: 10px 14px; background: rgba(18,7,36,0.96); border-top: 1px solid rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: space-between; }
+    #roomOverlay.open { display: flex; }
+    .room-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; }
+    .room-info-pill { background: rgba(255,255,255,0.78); border-radius: 14px; padding: 5px 10px; display: flex; align-items: center; gap: 8px; font-size: 11.5px; }
+    .room-lvl { background: linear-gradient(135deg,#f59e0b,#d97706); color: #fff; font-weight: 900; padding: 2px 6px; border-radius: 8px; font-size: 10px; }
+    .room-right-pills { display: flex; align-items: center; gap: 5px; }
+    .mini-stat { background: rgba(255,255,255,0.78); border-radius: 999px; padding: 4px 8px; font-size: 10.5px; font-weight: 800; cursor: pointer; }
+    .announcement-bar { background: rgba(255,255,255,0.7); border-radius: 12px; padding: 5px 10px; font-size: 11px; margin-bottom: 6px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
 
-    /* Voice Room Stage */
-    .room-stage {
-      position: absolute; inset: 0; z-index: 60;
-      background: linear-gradient(180deg, #cfb5f8 0%, #e7d6fd 50%, #d9bdfa 100%);
-      display: none; flex-direction: column; padding: 10px 12px 10px;
-    }
-    .room-stage.pk-active { border-top: 4px solid #ef4444; box-shadow: inset 0 4px 0 #3b82f6; }
-    .seat-wrap { text-align: center; cursor: pointer; position: relative; }
+    /* PK SPLIT BORDER */
+    #pkHeader { display: none; margin-bottom: 6px; border-radius: 999px; overflow: hidden; border: 2px solid #fff; }
+    .pk-bars { display: flex; height: 22px; font-size: 11px; font-weight: 900; color: #fff; }
+    .pk-red { background: #ef4444; flex: 1; display: flex; align-items: center; padding-left: 10px; }
+    .pk-blue { background: #3b82f6; flex: 1; display: flex; align-items: center; justify-content: flex-end; padding-right: 10px; }
+
+    /* DYNAMIC MODE CONTAINERS */
+    .seats-wrap { margin: 4px 0 8px; }
+    .owner-row { display: flex; justify-content: center; align-items: center; gap: 22px; margin-bottom: 10px; position: relative; }
+    .heart-line { color: #ec4899; font-size: 18px; font-weight: 900; }
+    .seats-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; }
+    .seats-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+    .seat { display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; position: relative; }
     .seat-circle {
-      width: 50px; height: 50px; border-radius: 50%; border: 2px solid #fff;
-      background: rgba(255,255,255,0.45); color: var(--accent);
-      display: flex; align-items: center; justify-content: center; font-size: 18px; margin: 0 auto 2px;
-      box-shadow: 0 4px 10px rgba(74,35,118,0.12); overflow: hidden; font-weight: 900;
+      width: 50px; height: 50px; border-radius: 50%; background: rgba(255,255,255,0.82);
+      border: 2px solid #fff; display: flex; align-items: center; justify-content: center;
+      font-size: 18px; font-weight: 900; color: var(--primary); box-shadow: 0 4px 10px rgba(91,33,182,0.12);
     }
-    .seat-circle.occupied { background: linear-gradient(135deg, #7c3aed, #ec4899); color: #fff; font-size: 16px; border-color: #fde047; }
-    .seat-circle.locked { background: rgba(0,0,0,0.22); color: #fff; font-size: 13px; }
-    .seat-name { font-size: 9.5px; font-weight: 800; color: var(--text); max-width: 62px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0 auto; }
-    .seat-pair { display: flex; align-items: center; justify-content: center; gap: 4px; }
-    .pulse-line { font-size: 11px; color: #fff; font-weight: 900; }
-    .voice-live-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #22c55e; margin-right: 4px; box-shadow: 0 0 8px #22c55e; }
+    .seat-circle.owner-ring { background: linear-gradient(135deg,#f59e0b,#ec4899); color: #fff; }
+    .seat-circle.vip-seat { border-color: #f59e0b; background: #fef3c7; color: #b45309; }
+    .seat-circle.pk-r { border-color: #ef4444; }
+    .seat-circle.pk-b { border-color: #3b82f6; }
+    .seat-circle.talking { border-color: #22c55e; box-shadow: 0 0 12px rgba(34,197,94,0.85); }
+    .seat-name { font-size: 10px; font-weight: 800; max-width: 68px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-    /* Sheets & Auth */
-    #authScreen, #createIdScreen {
-      position: absolute; inset: 0; z-index: 90;
-      background: linear-gradient(135deg, #7c6cf0, #b89af6, #f0d7fb);
-      display: flex; justify-content: center; align-items: center; padding: 20px;
+    /* ACQUAINT HEART MODE */
+    .heart-stage {
+      background: radial-gradient(circle, rgba(244,114,182,0.35), rgba(255,255,255,0.5));
+      border: 2px solid #f472b6; border-radius: 24px; padding: 10px; margin-bottom: 8px; text-align: center;
     }
-    .auth-box { width: 100%; max-width: 340px; background: rgba(255,255,255,0.9); border: 2px solid #fff; border-radius: 24px; padding: 24px 20px; text-align: center; }
-    #toast { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); background: rgba(24,16,44,0.92); color: #fff; padding: 8px 16px; border-radius: 99px; font-size: 12px; font-weight: 700; z-index: 999; display: none; max-width: 90%; text-align: center; }
-    .sheet-backdrop { position: absolute; inset: 0; background: rgba(20,10,40,0.45); z-index: 75; display: none; }
-    .sheet {
-      position: absolute; left: 0; right: 0; bottom: 0; max-height: 84%;
-      background: #f5effd; border-radius: 22px 22px 0 0; border-top: 2px solid #fff;
-      padding: 15px; z-index: 80; display: none; flex-direction: column; overflow-y: auto;
-    }
-    .action-sheet { background: #fff; padding: 0; border-radius: 20px 20px 0 0; overflow: hidden; }
-    .action-btn { width: 100%; border: none; background: #fff; padding: 14px; font-size: 14.5px; font-weight: 700; color: #1f1635; border-bottom: 1px solid #f0ecf8; cursor: pointer; }
-    .sheet-head { display: flex; justify-content: space-between; align-items: center; font-weight: 900; font-size: 15px; margin-bottom: 10px; }
-    .icon-btn { width: 28px; height: 28px; border-radius: 50%; border: none; background: rgba(124,58,237,0.14); color: var(--text); font-weight: 900; cursor: pointer; }
-    .gift-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-    .gift-item { background: rgba(255,255,255,0.92); border: 1.5px solid #fff; border-radius: 13px; padding: 9px 5px; text-align: center; cursor: pointer; font-size: 11.5px; font-weight: 800; box-shadow: 0 3px 10px rgba(74,35,118,0.08); }
-    .gift-img { width: 38px; height: 38px; object-fit: cover; border-radius: 8px; margin: 0 auto 4px; display: block; }
-    .set-row { display: flex; justify-content: space-between; align-items: center; background: #fff; border-radius: 12px; padding: 10px 12px; margin-bottom: 7px; font-size: 12.5px; font-weight: 700; }
-    table { width: 100%; border-collapse: collapse; font-size: 10.5px; margin-top: 6px; background: #fff; border-radius: 10px; overflow: hidden; }
-    th, td { border-bottom: 1px solid #ede9fe; padding: 5px 4px; text-align: left; }
-    th { background: #ede9fe; color: var(--text); }
+    .stage-pills { display: flex; justify-content: center; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+    .stage-pill { background: #fff; padding: 3px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 800; color: #be185d; cursor: pointer; }
+
+    /* CHAT AREA */
+    .room-chat-box { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; padding: 4px 2px; min-height: 90px; }
+    .chat-bubble { background: rgba(255,255,255,0.84); padding: 6px 10px; border-radius: 12px; font-size: 11.5px; line-height: 1.35; max-width: 96%; }
+    .chat-bubble.sys { background: rgba(237,233,254,0.92); color: #4c1d95; }
+
+    /* ROOM BOTTOM BAR */
+    .room-bottom { display: flex; align-items: center; gap: 5px; padding-top: 8px; }
+    .rb-btn { height: 36px; min-width: 36px; padding: 0 8px; border-radius: 999px; border: none; font-weight: 800; font-size: 11px; cursor: pointer; background: rgba(255,255,255,0.92); color: var(--text); display: flex; align-items: center; justify-content: center; }
+    .rb-btn.on { background: #22c55e; color: #fff; }
+    .rb-btn.gft { background: linear-gradient(135deg,#ec4899,#8b5cf6); color: #fff; }
+    .room-input { flex: 1; height: 36px; border-radius: 999px; border: none; padding: 0 12px; background: rgba(255,255,255,0.95); font-size: 12.5px; outline: none; min-width: 60px; }
+
+    /* MODALS & LISTS */
+    .modal-bg { position: fixed; inset: 0; background: rgba(30,16,53,0.54); z-index: 1600; display: none; align-items: flex-end; justify-content: center; }
+    .modal-bg.open { display: flex; }
+    .modal-box { background: #fdfaff; width: 100%; max-width: 480px; border-radius: 24px 24px 0 0; padding: 18px 16px 26px; max-height: 84vh; overflow-y: auto; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .modal-head h3 { font-size: 17px; }
+    .close-btn { background: #ede9fe; border: none; width: 28px; height: 28px; border-radius: 50%; font-weight: 900; cursor: pointer; color: var(--primary); }
+    .menu-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .menu-tile { background: #fff; border: 1.5px solid #e9d5ff; border-radius: 14px; padding: 10px 6px; text-align: center; font-size: 11px; font-weight: 800; cursor: pointer; }
+    .menu-tile .ico { font-size: 20px; display: block; margin-bottom: 3px; }
+    .set-row { display: flex; justify-content: space-between; align-items: center; background: #fff; border: 1px solid #e9d5ff; border-radius: 12px; padding: 10px 12px; margin-bottom: 7px; font-size: 13px; font-weight: 700; }
+    .rate-card { background: #fff; border: 1.5px solid #e9d5ff; border-radius: 14px; padding: 11px 13px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+    .seg-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+    .seg-btn { padding: 7px; border-radius: 10px; border: 1.5px solid #e9d5ff; background: #fff; font-weight: 800; font-size: 11.5px; color: var(--muted); cursor: pointer; }
+    .seg-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    input.m-input, select.m-input { width: 100%; padding: 9px 11px; border-radius: 10px; border: 1.5px solid #e9d5ff; margin-bottom: 8px; font-size: 13px; background: #fff; }
+    .box-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; text-align: center; }
+    .t-box { background: #fff; border: 1.5px solid #e9d5ff; border-radius: 12px; padding: 8px 4px; font-size: 10.5px; font-weight: 800; }
+    .t-box.vip { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+    #giftAnimOverlay { position: fixed; inset: 0; z-index: 2200; pointer-events: none; display: none; align-items: center; justify-content: center; }
+    #giftAnimOverlay video, #giftAnimOverlay img { max-width: 92vw; max-height: 75vh; }
+    .blend-black { mix-blend-mode: screen; } .blend-white { mix-blend-mode: multiply; }
+    #drawCanvas { width: 100%; height: 220px; background: #fff; border: 2px solid #e9d5ff; border-radius: 12px; touch-action: none; }
+    #toast { position: fixed; bottom: 86px; left: 50%; transform: translateX(-50%); background: #2d1b4e; color: #fff; padding: 8px 16px; border-radius: 999px; font-size: 12px; font-weight: 700; display: none; z-index: 3000; }
   </style>
 </head>
 <body>
-<div id="toast"></div>
-<div id="remoteAudioContainer" style="display:none;"></div>
 
-<div class="app-shell">
-  <!-- AUTH -->
-  <div id="authScreen">
-    <div class="auth-box">
-      <h2 style="font-family:var(--serif);font-size:32px;font-weight:700;margin-bottom:4px;">PlayZee</h2>
-      <div style="font-size:12px;color:var(--muted);margin-bottom:16px;">Login to your permanent game ID</div>
-      <input id="authEmail" class="auth-input" type="email" placeholder="Email address" />
-      <input id="authPass" class="auth-input" type="password" placeholder="Password (min 6 chars)" />
-      <button class="btn-main" onclick="handleAuth()">Continue</button>
+  <!-- GLOBAL OVERLAYS -->
+  <div id="rpStripWrap"><div id="rpStripText"></div></div>
+  <div id="vipEntryBanner"></div>
+  <div id="nonVipEntry"></div>
+  <div id="giftAnimOverlay"></div>
+
+  <!-- DRAGGABLE MINIMIZED VOICE ROOM RIBBON -->
+  <div id="floatingRoomRibbon">
+    <div class="pfp" onclick="reenterRoom()">Z</div>
+    <div onclick="reenterRoom()" style="font-size:11.5px;font-weight:800;padding-right:4px;">
+      <div id="ribRoomName">Z's Room</div>
+      <div style="font-size:9px;opacity:0.85;">Tap to return</div>
     </div>
+    <button class="close-rib" onclick="exitRoomCompletely(event)">×</button>
   </div>
 
-  <!-- CREATE PROFILE -->
-  <div id="createIdScreen" style="display:none;">
-    <div class="auth-box">
-      <h3 style="font-size:20px;font-weight:900;margin-bottom:4px;">Create Your ID</h3>
-      <div style="font-size:12px;color:var(--muted);margin-bottom:14px;">Sirf 1 baar banana hoga — hamesha save rahega.</div>
-      <input id="newDisplayName" class="auth-input" placeholder="Enter your Display Name" />
-      <select id="newGender" class="auth-input"><option value="Male">Male</option><option value="Female">Female</option></select>
-      <button class="btn-main" onclick="createGameProfile()">Enter PlayZee</button>
-    </div>
-  </div>
-
-  <!-- TAB 1: HOME -->
-  <div id="tab-home" class="screen active">
-    <div class="scroll-area" style="padding-top:14px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-        <div style="display:flex;align-items:center;gap:8px;">
-          <div style="width:42px;height:42px;border-radius:50%;border:2px solid #fff;background:linear-gradient(135deg,#4c1d95,#a855f7);color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;cursor:pointer;" onclick="switchTab('me')">Z</div>
-          <div style="background:var(--glass-strong);border:1.5px solid #fff;border-radius:99px;padding:4px 12px;font-weight:900;font-size:13px;cursor:pointer;" onclick="openSheet('topupSheet')">Gold: <span class="my-gold">0</span> <span style="color:var(--accent);margin-left:4px;">+</span></div>
-        </div>
-        <button class="icon-circle" onclick="toast('No active events')">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
-        </button>
-      </div>
-
-      <div class="quick-3">
-        <div class="quick-pill" onclick="openRanking()">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="#5b347a"><path d="M19 5h-2V3H7v2H5a2 2 0 0 0-2 2v1c0 2.55 1.92 4.63 4.39 4.94A5 5 0 0 0 11 15.9V19H7v2h10v-2h-4v-3.1a5 5 0 0 0 3.61-2.96C19.08 12.63 21 10.55 21 8V7a2 2 0 0 0-2-2z"/></svg>
-          <div class="lbl">Ranking</div>
-        </div>
-        <div class="quick-pill" onclick="openSheet('dailyTaskSheet')">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="#4f3378"><path d="M19 3h-4.18A3 3 0 0 0 9.18 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm-1.5 14-3.5-3.5 1.4-1.4 2.1 2.1 4.6-4.6 1.4 1.4-6 6z"/></svg>
-          <div class="lbl">Tasks</div>
-        </div>
-        <div class="quick-pill" onclick="openSheet('findFriendSheet')">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="#3a235e"><path d="M16 11a3 3 0 1 0-2.99-3A3 3 0 0 0 16 11zm-8 0a3 3 0 1 0-2.99-3A3 3 0 0 0 8 11zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5C15 14.17 10.33 13 8 13zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
-          <div class="lbl">Find Friend</div>
+  <!-- TAB 1: PLAYZEE -->
+  <section id="tab-home" class="screen active">
+    <div class="top-bar">
+      <div class="profile-left">
+        <div class="avatar-ring" onclick="switchTab('me')">Z</div>
+        <div class="gold-pill" onclick="openTopup('coins')">
+          <div class="gold-coin">★</div>
+          <span id="goldBalance">154</span>
+          <div class="plus-mini">+</div>
         </div>
       </div>
-
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <span style="font-family:var(--serif);font-size:28px;font-weight:700;">&#10022; Games</span>
-        <button class="pill-btn" style="background:#fff;color:var(--text);" onclick="switchTab('rooms')">Game Rooms &rsaquo;</button>
-      </div>
-
-      <style>
-  .pz-games-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    padding: 4px 0 18px;
-  }
-  .pz-game-card {
-    position: relative;
-    border-radius: 22px;
-    overflow: hidden;
-    border: 2px solid rgba(255, 255, 255, 0.9);
-    box-shadow: 0 10px 22px rgba(86, 48, 138, 0.18), inset 0 2px 6px rgba(255,255,255,0.9);
-    cursor: pointer;
-    transition: transform 0.16s ease;
-    aspect-ratio: 16 / 9;
-    background: #e9d5ff;
-  }
-  .pz-game-card.wide {
-    grid-column: span 2;
-    aspect-ratio: 16 / 6.2;
-  }
-  .pz-game-card:active {
-    transform: scale(0.97);
-  }
-  .pz-game-card img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-  }
-  .pz-game-card::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, rgba(255,255,255,0.34) 0%, rgba(255,255,255,0.04) 40%, rgba(255,255,255,0) 100%);
-    pointer-events: none;
-  }
-  .pz-game-arrow {
-    position: absolute;
-    right: 10px;
-    bottom: 10px;
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.92);
-    color: #3a235e;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 14px;
-    font-weight: 800;
-    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18);
-    z-index: 2;
-  }
-</style>
-
-<div class="pz-games-grid">
-  <!-- Who's the Spy -->
-  <div class="pz-game-card wide" onclick="openGame(&quot;Who's the Spy&quot;)">
-    <img src="44F48221-9E2A-4A64-B014-F7E8AD1C1960.jpeg" alt="Who's the Spy">
-    <div class="pz-game-arrow">&rsaquo;</div>
-  </div>
-
-  <!-- Hide And Seek -->
-  <div class="pz-game-card wide" onclick="openGame('Hide And Seek')">
-    <img src="FBABD286-855D-43DC-891F-273307CB2607.jpeg" alt="Hide And Seek">
-    <div class="pz-game-arrow">&rsaquo;</div>
-  </div>
-
-  <!-- Oh My Card -->
-  <div class="pz-game-card" onclick="openGame('Oh My Card')">
-    <img src="32D1299E-C262-4C8E-8CE6-9BE4B0175049.jpeg" alt="Oh My Card">
-    <div class="pz-game-arrow">&rsaquo;</div>
-  </div>
-
-  <!-- Space Werewolf -->
-  <div class="pz-game-card" onclick="openGame('Space Werewolf')">
-    <img src="5BFFAC74-E0E5-4B5E-9F1C-6CF6542D4BA0.jpeg" alt="Space Werewolf">
-    <div class="pz-game-arrow">&rsaquo;</div>
-  </div>
-
-  <!-- Guess My Drawing -->
-  <div class="pz-game-card" onclick="openGame('Guess My Drawing')">
-    <img src="C8DA9875-506C-4B37-86FF-FBDF7D6F0608.jpeg" alt="Guess My Drawing">
-    <div class="pz-game-arrow">&rsaquo;</div>
-  </div>
-
-  <!-- Jackroo -->
-  <div class="pz-game-card" onclick="openGame('Jackroo')">
-    <img src="713AA9C8-C0B9-43B6-920D-290AE1CC68C4.jpeg" alt="Jackroo">
-    <div class="pz-game-arrow">&rsaquo;</div>
-  </div>
-
-  <!-- Ludo -->
-  <div class="pz-game-card" onclick="openGame('Ludo')">
-    <img src="6159504B-52B1-431F-A4F6-9F1188175208.jpeg" alt="Ludo">
-    <div class="pz-game-arrow">&rsaquo;</div>
-  </div>
-
-  <!-- Carrom -->
-  <div class="pz-game-card" onclick="openGame('Carrom')">
-    <img src="E364CFE1-7378-4F5A-B78A-BCE46AB1C2AA.jpeg" alt="Carrom">
-    <div class="pz-game-arrow">&rsaquo;</div>
-  </div>
-
-  <!-- Pool -->
-  <div class="pz-game-card wide" onclick="openGame('Pool')">
-    <img src="B0D1671A-CCBB-4B97-B29E-B07D933B238C.jpeg" alt="Pool">
-    <div class="pz-game-arrow">&rsaquo;</div>
-  </div>
-</div>
-    </div>
-  </div>
-
-  <!-- TAB 2: VOICE ROOMS -->
-  <div id="tab-rooms" class="screen">
-    <div class="top-header" style="padding-bottom:6px;">
-      <div class="main-tabs">
-        <button class="main-tab active" onclick="setLobbyTab(this)">Related</button>
-        <button class="main-tab" onclick="setLobbyTab(this)">All</button>
-        <button class="main-tab" onclick="setLobbyTab(this)">Popular</button>
-      </div>
-      <div style="display:flex;gap:8px;">
-        <button class="icon-circle" onclick="searchRoomById()">ID</button>
-        <button class="icon-circle" style="background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;" onclick="openSheet('createRoomSheet')">+</button>
+      <div class="event-bell" onclick="openEventsModal()">
+        <span style="font-size:23px;">🔔</span><span class="dot"></span><span>Events</span>
       </div>
     </div>
-    <div class="scroll-area">
-      <div id="myPersonalRoomCard"></div>
-      <div class="sub-tabs">
-        <button class="sub-tab active" onclick="setSubTab(this)">Recents</button>
-        <button class="sub-tab" onclick="setSubTab(this)">Join</button>
-        <button class="sub-tab" onclick="setSubTab(this)">Following</button>
-      </div>
-      <div id="roomsList"></div>
+
+    <div class="quick-row">
+      <div class="quick-btn glass" onclick="openModal('rankingModal')"><span style="font-size:22px;">🏆</span>Ranking</div>
+      <div class="quick-btn glass" onclick="openModal('dailyTaskModal')"><span style="font-size:22px;">📋</span>Tasks</div>
+      <div class="quick-btn glass" onclick="openModal('friendModal')"><span style="font-size:22px;">👥</span>Online Friend</div>
     </div>
-  </div>
+
+    <div class="section-head">
+      <h2>✦ Games</h2>
+      <div class="room-pill glass" onclick="switchTab('voice')">Game Rooms &gt;</div>
+    </div>
+
+    <div class="game-card-full" style="background:linear-gradient(120deg,#d8b4fe,#a855f7);" onclick="toast('Who\'s the Spy module next!')">
+      <div><h3 style="color:#3b0764;">Who's<br>the <i>Spy</i></h3></div>
+      <div style="display:flex;align-items:center;gap:10px;"><span style="font-size:44px;">🎩</span><div class="go-circle">&gt;</div></div>
+    </div>
+    <div class="game-card-full" style="background:linear-gradient(120deg,#fbcfe8,#f472b6);" onclick="toast('Hide And Seek module next!')">
+      <div><h3 style="color:#500724;">Hide And<br><i>Seek</i></h3></div>
+      <div style="display:flex;align-items:center;gap:10px;"><span style="font-size:44px;">🚪</span><div class="go-circle">&gt;</div></div>
+    </div>
+    <div class="game-grid">
+      <div class="game-card-half" style="background:linear-gradient(135deg,#fef3c7,#fdba74);" onclick="toast('Oh My Card!')"><h4>Oh My<br>Card</h4><span class="game-emoji">🃏</span></div>
+      <div class="game-card-half" style="background:linear-gradient(135deg,#ccfbf1,#67e8f9);" onclick="toast('Space Werewolf!')"><h4>Space<br>Werewolf</h4><span class="game-emoji">🐺</span></div>
+      <div class="game-card-half" style="background:linear-gradient(135deg,#fce7f3,#f9a8d4);" onclick="toast('Guess My Drawing!')"><h4>Guess My<br>Drawing</h4><span class="game-emoji">✏️</span></div>
+      <div class="game-card-half" style="background:linear-gradient(135deg,#dbeafe,#93c5fd);" onclick="toast('Jackaro!')"><h4>Jackaro</h4><span class="game-emoji">🥤</span></div>
+      <div class="game-card-half" style="background:linear-gradient(135deg,#ede9fe,#c4b5fd);" onclick="toast('Ludo!')"><h4>Ludo</h4><span class="game-emoji">🎲</span></div>
+      <div class="game-card-half" style="background:linear-gradient(135deg,#ffedd5,#fdba74);" onclick="toast('Carrom!')"><h4>Carrom</h4><span class="game-emoji">🎯</span></div>
+    </div>
+    <div class="game-card-full" style="background:linear-gradient(120deg,#99f6e4,#38bdf8);" onclick="toast('Pool!')">
+      <div><h3 style="color:#083344;"><i>Pool</i></h3></div>
+      <div style="display:flex;align-items:center;gap:10px;"><span style="font-size:44px;">🎱</span><div class="go-circle">&gt;</div></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: VOICE ROOM ENTRANCE -->
+  <section id="tab-voice" class="screen">
+    <div class="vr-tabs">
+      <div><span class="vr-tab-active">Related</span><span class="vr-tab-muted">All</span><span class="vr-tab-muted">Popular</span></div>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <span onclick="openModal('friendModal')" style="font-size:19px;cursor:pointer;">🔍</span>
+        <span onclick="enterVoiceRoom(true)" style="background:linear-gradient(135deg,#38bdf8,#818cf8);color:#fff;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;cursor:pointer;">+</span>
+      </div>
+    </div>
+
+    <div class="create-vr glass" onclick="enterVoiceRoom(true)">
+      <div class="me-avatar" style="width:48px;height:48px;font-size:20px;">Z</div>
+      <div style="flex:1;">
+        <div style="font-weight:900;font-size:15px;">Create / Enter My Personal Room</div>
+        <div style="font-size:11.5px;color:var(--muted);">Permanent Room • ID: 488682</div>
+      </div>
+      <span style="font-size:20px;font-weight:900;">&gt;</span>
+    </div>
+
+    <div class="vr-sub">
+      <span class="act" onclick="switchVrList('recent', this)">Recents</span>
+      <span onclick="switchVrList('join', this)">Join</span>
+      <span onclick="switchVrList('following', this)">Following</span>
+    </div>
+    <div id="vrListBox" style="text-align:center;padding:24px 12px;">
+      <div style="font-size:56px;margin-bottom:8px;">🚪</div>
+      <p style="font-size:13px;color:var(--muted);font-weight:700;margin-bottom:12px;">Tap above to enter your personal Voice Room</p>
+      <button class="btn-pill" onclick="enterVoiceRoom(true)">Enter Voice Room</button>
+    </div>
+  </section>
 
   <!-- TAB 3: CHATS -->
-  <div id="tab-chats" class="screen">
-    <div class="top-header">
-      <span>Chats</span>
-      <div style="display:flex;gap:6px;">
-        <button class="icon-circle" onclick="openSheet('chatMenuSheet')">&#8942;</button>
-        <button class="icon-circle" onclick="openSheet('findFriendSheet')">+</button>
-      </div>
+  <section id="tab-chats" class="screen">
+    <div class="vr-tabs">
+      <h2 style="font-size:26px;font-weight:900;">Chats</h2>
+      <span onclick="openModal('friendModal')" style="font-size:22px;cursor:pointer;">👤+</span>
     </div>
-    <div class="scroll-area">
-      <div class="glass-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-          <b>DM Chat</b>
-          <span class="tag-pill" id="dmLimitBadge">Non-Friend Limit: 0/3</span>
-        </div>
-        <div id="dmMessages" style="background:rgba(255,255,255,0.65);border-radius:12px;padding:8px;min-height:80px;max-height:180px;overflow-y:auto;font-size:12px;margin-bottom:8px;">
-          <div><b>Pujari Bot:</b> Send up to 3 messages before reply / add back.</div>
-        </div>
-        <div style="display:flex;gap:6px;">
-          <input id="dmInput" class="auth-input" style="margin:0;" placeholder="Type message..." />
-          <button class="pill-btn" onclick="sendDM()">Send</button>
-          <button class="pill-btn" style="background:#db2777;" onclick="openGiftSheet()">Gift</button>
-        </div>
-      </div>
+    <div class="glass" style="border-radius:16px;padding:12px;margin-bottom:12px;font-size:12.5px;">
+      <b>Pujari Bot:</b> Non-friends can send up to 3 messages before add back / reply.
     </div>
-  </div>
+    <div style="display:flex;gap:6px;">
+      <input id="dmInput" class="m-input" placeholder="Send DM (Limit 3 for non-friends)..." />
+      <button class="btn-pill sm" onclick="sendDm()">Send</button>
+    </div>
+    <div id="dmList" style="margin-top:8px;"></div>
+  </section>
 
   <!-- TAB 4: DISCOVER -->
-  <div id="tab-discover" class="screen">
-    <div class="top-header"><span>Discover</span></div>
-    <div class="scroll-area">
-      <div class="glass-card" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;" onclick="openSheet('momentsSheet')">
-        <span style="font-weight:800;">Moments</span><span>&rsaquo;</span>
-      </div>
-      <div class="quick-3">
-        <div class="quick-pill" onclick="openSheet('weddingSheet')"><div class="lbl">Church / CP</div></div>
-        <div class="quick-pill" onclick="openSheet('clanSheet')"><div class="lbl">Clan</div></div>
-        <div class="quick-pill" onclick="openRanking()"><div class="lbl">Ranking</div></div>
-      </div>
-      <div class="glass-card" style="cursor:pointer;" onclick="openSheet('weddingSheet')">
-        <div style="font-weight:800;">Wedding Church & CP Proposals</div>
-        <div style="font-size:11.5px;color:var(--muted);">Min 3,000 Guard Points required &bull; Forced Divorce: 2,000 Gold</div>
-      </div>
-      <div class="glass-card" style="cursor:pointer;" onclick="openSheet('clanSheet')">
-        <div style="font-weight:800;">Clan System (Level 1–11)</div>
-        <div style="font-size:11.5px;color:var(--muted);">Create Clan: 12,000 Gold &bull; Long-press chat to gift &bull; 02:00 AM daily funds</div>
-      </div>
+  <section id="tab-discover" class="screen">
+    <h2 style="font-size:28px;font-weight:900;margin-bottom:14px;">Discover</h2>
+    <div class="disc-row glass" onclick="openMomentsModal()">
+      <div style="display:flex;align-items:center;gap:12px;"><span style="font-size:26px;">🌀</span><span>Moments</span></div><span>&gt;</span>
     </div>
-  </div>
-
-  <!-- TAB 5: PROFILE -->
-  <div id="tab-me" class="screen">
-    <div class="top-header">
-      <span>Profile</span>
-      <div style="display:flex;gap:6px;">
-        <button class="icon-circle" onclick="openSheet('profileMenuSheet')">&#8942;</button>
-        <button class="icon-circle" onclick="openSheet('appSettingsSheet')">Set</button>
-      </div>
+    <div class="disc-grid">
+      <div class="disc-card glass" onclick="openModal('churchModal')"><span style="font-size:30px;">💒</span>church</div>
+      <div class="disc-card glass" onclick="openModal('clanModal')"><span style="font-size:30px;">🛡️</span>clan</div>
+      <div class="disc-card glass" onclick="toast('Nearby players scanned!')"><span style="font-size:30px;">📍</span>nearby</div>
     </div>
-    <div class="scroll-area">
-      <div class="glass-card" style="text-align:center;">
-        <div style="width:68px;height:68px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#ec4899);color:#fff;font-size:26px;font-weight:900;display:flex;align-items:center;justify-content:center;margin:0 auto 6px;">Z</div>
-        <div style="font-weight:900;font-size:18px;" class="my-name">Player</div>
-        <div style="font-size:12px;color:var(--muted);margin-top:2px;">
-          <span class="my-gender">Male</span> &bull; <span class="tag-pill" id="myCharmBadge">Star 1</span> &bull; ID: <b class="my-pid">---</b>
-        </div>
-        <div style="font-size:11.5px;margin-top:5px;">
-          Gold: <b class="my-gold">0</b> &bull; Charm: <b id="myCharmVal">0</b> &bull; VIP <b class="my-vip">0</b> (Pts: <b id="myVipPts">0</b>) &bull; Guard: <b id="myGuardVal">0</b>
-        </div>
-      </div>
+  </section>
 
-      <div class="glass-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-          <b>Moments / Posts</b><span style="font-size:11px;color:var(--accent);cursor:pointer;" onclick="openSheet('momentsSheet')">See more &rsaquo;</span>
-        </div>
-        <div style="display:flex;gap:8px;">
-          <div style="flex:1;height:52px;border-radius:10px;background:#e9d5ff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;">Post 1</div>
-          <div style="flex:1;height:52px;border-radius:10px;background:#fbcfe8;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;">Post 2</div>
-        </div>
-      </div>
-
-      <div class="glass-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-          <b>Gift Wall</b><span style="font-size:11px;color:var(--accent);">Recent Received</span>
-        </div>
-        <div style="font-size:12px;" id="myGiftWall">Apple x0 &bull; Rose x0 &bull; Car x0 &bull; Crown x0</div>
-        <div style="font-size:11px;color:var(--muted);margin-top:4px;" id="myRecentGift">No gifts received yet.</div>
-      </div>
-
-      <div class="glass-card">
-        <b>Bio & Relationship Tags</b>
-        <div style="font-size:12px;color:var(--muted);margin:3px 0 6px;">PlayZee Gamer</div>
-        <div style="display:flex;flex-wrap:wrap;gap:4px;">
-          <span class="tag-pill">Confidant</span><span class="tag-pill">Bro Sis</span><span class="tag-pill">Bestie</span><span class="tag-pill">Siblings</span><span class="tag-pill">Comrade</span>
-        </div>
-      </div>
-
-      <div class="glass-card" style="cursor:pointer;" onclick="openSheet('guardsSheet')">
-        <div style="display:flex;justify-content:space-between;"><b>Guards</b><span>&rsaquo;</span></div>
-        <div style="font-size:11px;color:var(--muted);">Charm received from each sender is tracked in Guards.</div>
-      </div>
-
-      <div class="glass-card" style="cursor:pointer;" onclick="switchTab('rooms')">
-        <div style="display:flex;justify-content:space-between;"><b>Advance Voice Room</b><span>&rsaquo;</span></div>
-        <div style="font-size:11px;color:var(--muted);">Shows your Advance Room & joined rooms.</div>
-      </div>
-
-      <div class="quick-3">
-        <div class="quick-pill" onclick="openSheet('topupSheet')"><div class="lbl">Buy Gold</div></div>
-        <div class="quick-pill" onclick="openSheet('uploadGiftSheet')"><div class="lbl">Upload Gift</div></div>
-        <div class="quick-pill" onclick="openSheet('shopSheet')"><div class="lbl">Shop</div></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- BOTTOM NAV -->
-  <div class="bottom-nav">
-    <button class="nav-btn active" data-tab="home" onclick="switchTab('home')"><span>PlayZee</span></button>
-    <button class="nav-btn" data-tab="rooms" onclick="switchTab('rooms')"><span>Voice Room</span></button>
-    <button class="nav-btn" data-tab="chats" onclick="switchTab('chats')"><span>Chats</span></button>
-    <button class="nav-btn" data-tab="discover" onclick="switchTab('discover')"><span>Discover</span></button>
-    <button class="nav-btn" data-tab="me" onclick="switchTab('me')"><span>Me</span></button>
-  </div>
-
-  <!-- FULL RANKING STAGE -->
-  <div id="rankingStage">
-    <div class="rk-head">
-      <button onclick="document.getElementById('rankingStage').style.display='none'" style="background:none;border:none;color:#fff;font-size:22px;cursor:pointer;">&lsaquo;</button>
-      <div style="font-size:17px;font-weight:800;">Ranking</div>
-      <button onclick="openSheet('vipSheet')" style="background:rgba(255,255,255,0.16);border:none;color:#fff;width:28px;height:28px;border-radius:50%;cursor:pointer;">?</button>
-    </div>
-    <div class="rk-tabs">
-      <div class="rk-tab active" onclick="setRankCat('Popularity', this)">Popularity</div>
-      <div class="rk-tab" onclick="setRankCat('VIP', this)">VIP</div>
-      <div class="rk-tab" onclick="setRankCat('Couple', this)">Couple</div>
-      <div class="rk-tab" onclick="setRankCat('Room', this)">Room</div>
-      <div class="rk-tab" onclick="setRankCat('BFF', this)">BFF</div>
-      <div class="rk-tab" onclick="setRankCat('Clan', this)">Clan</div>
-    </div>
-    <div class="rk-sub-row" id="rkSubRow"></div>
-    <div class="scroll-area" id="rkBody" style="padding-bottom:16px;"></div>
-    <div class="rk-sticky" id="rkSticky"></div>
-  </div>
-
-  <!-- FLOATING MOVABLE RIBBON -->
-  <div id="floatingRoomRibbon" style="display:none;position:fixed;right:14px;bottom:86px;z-index:120;background:linear-gradient(135deg,#8b5cf6,#ec4899);color:#fff;padding:7px 10px 7px 7px;border-radius:99px;align-items:center;gap:8px;box-shadow:0 8px 22px rgba(74,35,118,0.38);cursor:grab;user-select:none;touch-action:none;">
-    <div id="ribbonName" onclick="restoreMinimizedRoom()" style="font-size:12px;font-weight:800;max-width:105px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;padding-left:6px;">Room</div>
-    <button onclick="exitRoomCompletely(event)" style="width:22px;height:22px;border-radius:50%;border:none;background:rgba(0,0,0,0.28);color:#fff;font-size:12px;font-weight:800;cursor:pointer;">&times;</button>
-  </div>
-
-  <!-- VOICE ROOM STAGE -->
-  <div id="roomStage" class="room-stage">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;">
-      <div style="display:flex;align-items:center;gap:5px;min-width:0;">
-        <button onclick="minimizeRoom()" class="icon-circle" style="width:30px;height:30px;">&lsaquo;</button>
-        <div style="background:rgba(255,255,255,0.75);border:1.5px solid #fff;border-radius:99px;padding:3px 9px;display:flex;align-items:center;gap:6px;max-width:185px;">
-          <span id="stageRoomLvl" style="background:#1e1038;color:#fff;font-size:10px;font-weight:800;padding:1px 5px;border-radius:5px;">1</span>
-          <div style="min-width:0;">
-            <div id="stageRoomTitle" style="font-weight:900;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Room</div>
-            <div style="font-size:9px;color:var(--muted);font-weight:700;">ID: <span id="stageRoomCode">---</span></div>
+  <!-- TAB 5: ME -->
+  <section id="tab-me" class="screen">
+    <div class="me-head" onclick="openModal('profileModal')">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <div class="me-avatar">Z</div>
+        <div>
+          <div style="font-size:21px;font-weight:900;display:flex;align-items:center;">
+            <span>Z</span><span class="title-badge">VIP <span id="meVipLvl">1</span></span>
           </div>
-          <button id="stageFollowBtn" onclick="toggleFollowRoom()" style="border:none;background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff;font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:99px;cursor:pointer;">+</button>
+          <div style="font-size:11.5px;color:var(--muted);font-weight:700;">Male • <span id="meCharmTag">Star 1</span> • ID: 488682</div>
         </div>
       </div>
-      <div style="display:flex;align-items:center;gap:5px;">
-        <div style="background:rgba(255,255,255,0.75);border:1px solid #fff;border-radius:99px;padding:3px 7px;font-size:10.5px;font-weight:800;"><span class="voice-live-dot" id="liveVoiceDot"></span><span id="stageActiveCount">1</span></div>
-        <div style="background:rgba(255,255,255,0.75);border:1px solid #fff;border-radius:99px;padding:3px 7px;font-size:10px;font-weight:800;color:var(--gold);">Pop: <span id="stageDailyContrib">0</span></div>
-        <button onclick="openSheet('roomMenuSheet')" class="icon-circle" style="width:30px;height:30px;font-size:12px;">&#8226;&#8226;&#8226;</button>
+      <span style="font-size:20px;font-weight:900;">&gt;</span>
+    </div>
+
+    <div class="me-strip glass">
+      <div class="me-strip-item" onclick="openTopup('vip')"><span class="flash-tag">Flash Sale</span><span class="ico">💎</span>VIP</div>
+      <div class="me-strip-item" onclick="openModal('shopModal')"><span class="ico">🏪</span>Shop</div>
+      <div class="me-strip-item" onclick="openTopup('coins')"><span class="ico">💰</span>Top-up</div>
+      <div class="me-strip-item" onclick="openModal('profileModal')"><span class="ico">🏠</span>My Home</div>
+    </div>
+
+    <div class="me-list-item glass" onclick="openMomentsModal()"><div class="me-list-left"><span>🖼️</span>Moments</div><span>&gt;</span></div>
+    <div class="me-list-item glass" onclick="openModal('rankingModal')"><div class="me-list-left"><span>🏆</span>Stats</div><span>&gt;</span></div>
+    <div class="me-list-item glass" onclick="toast('No new visitors')"><div class="me-list-left"><span>👁️</span>Visitors</div><span>&gt;</span></div>
+    <div class="me-list-item glass" onclick="toast('Invite link copied!')"><div class="me-list-left"><span>👤</span>Invite Friends</div><span>&gt;</span></div>
+    <div class="me-list-item glass" onclick="toast('Badges synced!')"><div class="me-list-left"><span>🏅</span>Badge</div><span>&gt;</span></div>
+    <div class="me-list-item glass" onclick="toast('Daily Contribution: ' + dailyContribution)"><div class="me-list-left"><span>📝</span>Contributions</div><span>&gt;</span></div>
+    <div class="me-list-item glass" onclick="toast('Language: English')"><div class="me-list-left"><span>🌐</span>Language</div><span style="font-size:12px;color:var(--muted);">English &gt;</span></div>
+    <div class="me-list-item glass" onclick="toast('Parental control mode')"><div class="me-list-left"><span>🌱</span>Parental control mode</div><span>&gt;</span></div>
+    <div class="me-list-item glass" onclick="toast('Help Center')"><div class="me-list-left"><span>💬</span>Help Center</div><span>&gt;</span></div>
+    <div class="me-list-item glass" onclick="toast('Security Center')"><div class="me-list-left"><span>🛡️</span>Security Center</div><span>&gt;</span></div>
+    <div class="me-list-item glass" onclick="toast('Settings')"><div class="me-list-left"><span>⚙️</span>Settings</div><span>&gt;</span></div>
+  </section>
+
+  <!-- FLOATING BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <div class="nav-item active" data-tab="home" onclick="switchTab('home')"><span class="ico">🎮</span>PlayZee</div>
+    <div class="nav-item" data-tab="voice" onclick="switchTab('voice')"><span class="ico">🎙️</span>Voice Room</div>
+    <div class="nav-item" data-tab="chats" onclick="switchTab('chats')"><span class="ico">💬</span>Chats</div>
+    <div class="nav-item" data-tab="discover" onclick="switchTab('discover')"><span class="ico">🧭</span>Discover</div>
+    <div class="nav-item" data-tab="me" onclick="switchTab('me')"><span class="ico">👤</span>Me</div>
+  </nav>
+
+  <!-- FULL VOICE ROOM OVERLAY -->
+  <div id="roomOverlay">
+    <div class="room-top">
+      <div class="room-info-pill">
+        <span class="room-lvl">Lv.<span id="rmLvl">1</span></span>
+        <div>
+          <div style="font-weight:900;line-height:1.1;"><span id="rmTitle">Z's Room</span> <span id="rmLockIco"></span></div>
+          <div style="font-size:9.5px;color:var(--muted);">ID: 488682</div>
+        </div>
+        <button class="btn-pill sm" style="padding:3px 7px;font-size:9.5px;" onclick="toast('Joined Room!')">Join</button>
+        <button class="btn-pill sm" style="padding:3px 7px;font-size:9.5px;background:#ec4899;" onclick="completeTask('follow')">Follow</button>
+      </div>
+      <div class="room-right-pills">
+        <span class="mini-stat" title="Active Members">👥 <span id="rmMembers">1</span></span>
+        <span class="mini-stat" title="Daily Contribution">🔥 <span id="rmContrib">0</span></span>
+        <span class="mini-stat" onclick="minimizeRoom()" title="Minimize">➖</span>
+        <span class="mini-stat" onclick="openModal('roomMenuModal')" title="Room Menu">⋮</span>
       </div>
     </div>
 
-    <div id="voiceStatusPill" style="align-self:center;background:rgba(255,255,255,0.75);border-radius:99px;padding:2px 10px;font-size:10px;font-weight:800;margin-bottom:6px;">Connecting live voice...</div>
-
-    <!-- MODE: NORMAL -->
-    <div id="modeNormalWrap">
-      <div id="topSeatsRow" style="display:flex;justify-content:center;align-items:center;gap:12px;margin-bottom:8px;">
-        <div class="seat-wrap">
-          <div class="seat-circle occupied" style="width:58px;height:58px;border-color:#f59e0b;">O</div>
-          <div class="seat-name" id="stageOwnerName">Owner</div>
-        </div>
-        <div class="pulse-line" id="ownerPulseLine">~</div>
-        <div id="ownerPartnerWrap" class="seat-wrap" onclick="onSeatTap('partner')"></div>
-      </div>
-      <div id="seatsPairsGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;"></div>
+    <div class="announcement-bar">
+      <span id="rmAnnouncement">📢 Welcome to our PlayZee Voice Room!</span>
+      <span style="cursor:pointer;color:var(--primary);" onclick="openModal('roomSettingsModal')">✎</span>
     </div>
 
-    <!-- MODE: ACQUAINT -->
-    <div id="modeAcquaintWrap" style="display:none;background:rgba(255,255,255,0.52);border:1.5px solid #fff;border-radius:16px;padding:10px;margin-bottom:8px;text-align:center;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <span style="font-weight:900;font-size:12px;">Acquaint Room</span>
-        <span id="acqStageBadge" class="tag-pill">Interact</span>
-        <button class="pill-btn" onclick="nextAcquaintStage()">Next</button>
+    <!-- PK SPLIT BAR -->
+    <div id="pkHeader">
+      <div class="pk-bars">
+        <div class="pk-red">RED TEAM: <span id="pkRedScore">0</span></div>
+        <div class="pk-blue"><span id="pkBlueScore">0</span> :BLUE TEAM</div>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;" id="acqSeats6"></div>
     </div>
 
-    <!-- MODE: AUCTION -->
-    <div id="modeAuctionWrap" style="display:none;background:rgba(255,255,255,0.56);border:1.5px solid #fff;border-radius:16px;padding:10px;margin-bottom:8px;">
-      <div style="display:flex;gap:6px;margin-bottom:8px;">
-        <button class="pill-btn" id="aucBidTab" onclick="switchAuctionSub('bid')">Ordinary Bidding</button>
-        <button class="pill-btn" id="aucRelTab" style="background:#fff;color:var(--text);" onclick="switchAuctionSub('rel')">BFF Tag (Min 8,000g)</button>
+    <!-- DYNAMIC MODE VIEW -->
+    <div id="modeStage" class="seats-wrap"></div>
+
+    <!-- CHAT AREA -->
+    <div class="room-chat-box" id="roomChatBox"></div>
+
+    <!-- BOTTOM CONTROLS -->
+    <div class="room-bottom">
+      <button id="micBtn" class="rb-btn" onclick="toggleMic()" title="Mic">🎙️</button>
+      <button id="spkBtn" class="rb-btn on" onclick="toggleSpk()" title="Speaker">🔊</button>
+      <input id="roomMsgInput" class="room-input" placeholder="Type...." onkeypress="if(event.key==='Enter')sendRoomMsg()" />
+      <button class="rb-btn" onclick="openModal('emojiModal')" title="Animated Emojis">😄</button>
+      <button class="rb-btn gft" onclick="openGiftDrawer()" title="Gifts">🎁</button>
+      <button class="rb-btn" onclick="openModal('dailyTaskModal')" title="Daily Tasks">📦</button>
+      <button class="rb-btn" onclick="openModal('fourDotModal')" title="Entertainment & Tools">⊞</button>
+    </div>
+  </div>
+
+  <!-- THREE-DOT ROOM MENU -->
+  <div id="roomMenuModal" class="modal-bg" onclick="if(event.target===this)closeModal('roomMenuModal')">
+    <div class="modal-box">
+      <div class="modal-head"><h3>Room Modes &amp; Functions</h3><button class="close-btn" onclick="closeModal('roomMenuModal')">×</button></div>
+      <div class="menu-grid">
+        <div class="menu-tile" onclick="setRoomMode('normal')"><span class="ico">🎙️</span>Normal</div>
+        <div class="menu-tile" onclick="setRoomMode('acquaint')"><span class="ico">💕</span>Acquaint</div>
+        <div class="menu-tile" onclick="setRoomMode('auction')"><span class="ico">🔨</span>Auction</div>
+        <div class="menu-tile" onclick="setRoomMode('video')"><span class="ico">📺</span>Video Room</div>
+        <div class="menu-tile" onclick="setRoomMode('game')"><span class="ico">🎮</span>Game Mode</div>
       </div>
-      <div id="aucBidBody" style="text-align:center;">
-        <div style="font-size:10.5px;color:var(--muted);margin-bottom:6px;">Entertainment only: 5 to 5,00,000 Gold</div>
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;">
-          <select id="aucRelSel" class="auth-input" style="width:105px;margin:0;padding:5px;font-size:11px;">
-            <option>Custom</option><option>CP</option><option>Attendant</option><option>Brother</option><option>Bestie</option><option>Master</option>
-          </select>
-          <input id="aucBidAmt" type="number" min="5" max="500000" value="100" class="auth-input" style="width:90px;margin:0;padding:5px;font-size:11px;" />
-          <button class="pill-btn" onclick="joinAuctionBid()">Bid</button>
-        </div>
-        <div id="aucSeats9" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;"></div>
+      <div class="menu-grid">
+        <div class="menu-tile" onclick="toast('Friend list opened to share!');closeModal('roomMenuModal')"><span class="ico">📤</span>Share</div>
+        <div class="menu-tile" onclick="toggleGiftSound()"><span class="ico">🔔</span>Gift Sound: <span id="gsTxt">ON</span></div>
+        <div class="menu-tile" onclick="toast('Report submitted!');closeModal('roomMenuModal')"><span class="ico">🚩</span>Report</div>
+        <div class="menu-tile" onclick="toast('Owner Exclusive: Recommendation Card!')"><span class="ico">🌟</span>Rec Card</div>
+        <div class="menu-tile" onclick="toast('Owner Exclusive: Rally for Fans!')"><span class="ico">📣</span>Rally Fans</div>
+        <div class="menu-tile" onclick="closeModal('roomMenuModal');openModal('roomSettingsModal')"><span class="ico">⚙️</span>Settings</div>
       </div>
-      <div id="aucRelBody" style="display:none;text-align:center;">
-        <select id="bffTagSel" class="auth-input" style="margin-bottom:6px;padding:6px;font-size:12px;">
-          <option>Bro</option><option>Bestie</option><option>Bro Sis</option><option>Confidant</option><option>Sisters</option><option>Comrade</option>
+      <button class="btn-pill red" style="width:100%;" onclick="exitRoomCompletely(event)">Exit Room</button>
+    </div>
+  </div>
+
+  <!-- VOICE ROOM SETTINGS -->
+  <div id="roomSettingsModal" class="modal-bg" onclick="if(event.target===this)closeModal('roomSettingsModal')">
+    <div class="modal-box">
+      <div class="modal-head"><h3>Voice Room Settings</h3><button class="close-btn" onclick="closeModal('roomSettingsModal')">×</button></div>
+      <div class="set-row"><span>Title</span><input id="setRmTitle" class="m-input" style="width:55%;margin:0;" value="Z's Room" onchange="document.getElementById('rmTitle').textContent=this.value" /></div>
+      <div class="set-row"><span>Announcement</span><input id="setRmAnn" class="m-input" style="width:55%;margin:0;" value="Welcome to PlayZee!" onchange="document.getElementById('rmAnnouncement').textContent='📢 '+this.value" /></div>
+      <div class="set-row"><span>Partner Seat for Owner</span><input type="checkbox" id="chkOwnerPartner" checked onchange="renderRoomStage()" /></div>
+      <div class="set-row"><span>Normal Partner Seats (Heart Line)</span><input type="checkbox" id="chkNormPartner" checked onchange="renderRoomStage()" /></div>
+      <div class="set-row"><span>High Quality Mode</span><input type="checkbox" id="chkHQ" checked onchange="toast('HQ Mode toggled')" /></div>
+      <div class="set-row"><span>Ban Text Chatting</span><input type="checkbox" id="chkBanChat" /></div>
+      <div class="set-row"><span>No Images</span><input type="checkbox" id="chkNoImg" /></div>
+      <div class="set-row"><span>Ban Red Packet</span><input type="checkbox" id="chkBanRP" /></div>
+      <div class="set-row"><span>4-Digit Password Lock</span><input id="setRmPass" maxlength="4" placeholder="Off" class="m-input" style="width:30%;margin:0;" onchange="updatePassLock(this.value)" /></div>
+      <div class="set-row"><span>Membership Fee</span>
+        <select class="m-input" style="width:45%;margin:0;">
+          <option>Free (0 Gold)</option><option>5 Gold</option><option>30 Gold</option>
+          <option>520 Gold</option><option>2,000 Gold</option><option>10,000 Gold</option>
         </select>
-        <div style="font-size:10.5px;margin-bottom:6px;">Select gift combo min <b>8,000 Gold</b> (e.g. 100g &times; 80 = 8,000g)</div>
-        <button class="pill-btn" onclick="buyBffTagCombo()">Send 100g &times; 80 Combo (8,000 Gold)</button>
       </div>
-    </div>
-
-    <!-- MODE: VIDEO ROOM -->
-    <div id="modeVideoWrap" style="display:none;background:#181028;color:#fff;border-radius:16px;padding:10px;margin-bottom:8px;">
-      <div style="display:flex;gap:6px;margin-bottom:6px;">
-        <input id="ytUrlInput" class="auth-input" style="margin:0;padding:6px 10px;font-size:12px;" placeholder="Paste YouTube video link..." />
-        <button class="pill-btn" style="background:#ef4444;" onclick="loadYoutubeVideo()">Add</button>
-      </div>
-      <div id="ytEmbedWrap"></div>
-      <div id="videoSeats12" style="display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:8px;"></div>
-    </div>
-
-    <!-- CHAT & SYSTEM MESSAGES -->
-    <div id="roomChatArea" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-bottom:6px;">
-      <div id="entryChip" style="background:rgba(255,255,255,0.75);border-radius:10px;padding:4px 9px;font-size:10.5px;font-weight:800;align-self:flex-start;">Entered room</div>
-      <div style="background:rgba(255,255,255,0.75);border:1px solid #fff;border-radius:12px;padding:6px 10px;font-size:11px;"><b>Announcement:</b> <span id="stageAnnouncement">Hello! Welcome to PlayZee Voice Room.</span></div>
-      <div style="background:rgba(255,255,255,0.75);border:1px solid #fff;border-radius:12px;padding:6px 10px;font-size:10px;line-height:1.3;">
-        <b>System:</b> Welcome to PlayZee Voice Room. Erotic cursing and illegal contents are strictly forbidden. Stay 5 mins = +1 Pop (once/hr). Every 5 Gold gift/red env = +1 Pop.
-      </div>
-      <div id="liveRoomMessages" style="display:flex;flex-direction:column;gap:5px;"></div>
-    </div>
-
-    <!-- BOTTOM BAR -->
-    <div style="display:flex;align-items:center;gap:5px;padding-top:4px;">
-      <button id="roomSpkBtn" onclick="toggleSpeaker()" class="icon-circle" style="width:34px;height:34px;font-size:11px;">SPK</button>
-      <button id="roomMicBtn" onclick="toggleMic()" class="icon-circle" style="width:34px;height:34px;background:#22c55e;color:#fff;border:none;font-size:11px;">MIC</button>
-      <div style="flex:1;display:flex;align-items:center;background:rgba(255,255,255,0.9);border-radius:99px;padding:4px 10px;gap:5px;">
-        <input id="roomChatInput" placeholder="Type...." style="flex:1;border:none;background:transparent;outline:none;font-size:12px;color:var(--text);" oninput="document.getElementById('roomSendBtn').style.display=this.value.trim()?'inline-block':'none'" onkeydown="if(event.key==='Enter')sendRoomChat()" />
-        <button id="roomSendBtn" onclick="sendRoomChat()" style="display:none;border:none;background:var(--accent);color:#fff;font-size:10.5px;font-weight:800;padding:3px 7px;border-radius:99px;cursor:pointer;">Send</button>
-      </div>
-      <button onclick="openGiftSheet()" class="icon-circle" style="width:34px;height:34px;font-size:11px;color:#db2777;">GFT</button>
-      <button onclick="openSheet('fourDotSheet')" class="icon-circle" style="width:32px;height:32px;">&#8862;</button>
+      <div class="set-row" onclick="toast('Owner only: Appoint Admin / Co-owner')"><span>Admins &amp; Co-owners</span><span>&gt;</span></div>
+      <div class="set-row" onclick="openModal('recordsModal')"><span>Records (Kicked / Mute / Lifted)</span><span>&gt;</span></div>
+      <div class="set-row" onclick="toast('Blacklist empty')"><span>Blacklist</span><span>&gt;</span></div>
+      <div class="set-row" onclick="toast('Associated Groups: Tap + to link')"><span>Associated Groups</span><span>+</span></div>
+      <div class="set-row"><span>Room ID</span><b>488682</b></div>
     </div>
   </div>
 
-  <!-- BACKDROP -->
-  <div id="sheetBackdrop" class="sheet-backdrop" onclick="closeAllSheets()"></div>
-
-  <!-- BUY GOLD COINS (TOP-UP) SHEET -->
-  <div id="topupSheet" class="sheet">
-    <div class="sheet-head"><span>Buy Gold Coins</span><button class="icon-btn" onclick="closeAllSheets()">&times;</button></div>
-    <div style="font-size:11.5px;color:var(--muted);margin-bottom:8px;">Current Wallet: <b class="my-gold">0</b> Gold Coins</div>
-    <div class="gift-grid" style="grid-template-columns:1fr 1fr;margin-bottom:10px;">
-      <div class="gift-item" onclick="buyGoldPack(100, 10)">100 Gold<br><span class="tag-pill">&#8377;10</span></div>
-      <div class="gift-item" onclick="buyGoldPack(550, 50)">550 Gold<br><span class="tag-pill">&#8377;50</span></div>
-      <div class="gift-item" onclick="buyGoldPack(1200, 100)">1,200 Gold<br><span class="tag-pill">&#8377;100</span></div>
-      <div class="gift-item" onclick="buyGoldPack(6500, 500)">6,500 Gold<br><span class="tag-pill">&#8377;500</span></div>
-      <div class="gift-item" onclick="buyGoldPack(14000, 1000)">14,000 Gold<br><span class="tag-pill">&#8377;1,000</span></div>
-      <div class="gift-item" onclick="buyGoldPack(75000, 5000)">75,000 Gold<br><span class="tag-pill">&#8377;5,000</span></div>
-    </div>
-    <div style="font-size:10.5px;color:var(--muted);text-align:center;">Demo Top-Up mode active (adds coins directly to Supabase wallet). Real UPI/Razorpay checkout can be connected later.</div>
-  </div>
-
-  <!-- UPLOAD GIFT TO GIFT PANEL -->
-  <div id="uploadGiftSheet" class="sheet">
-    <div class="sheet-head"><span>Upload Gift to Panel</span><button class="icon-btn" onclick="closeAllSheets()">&times;</button></div>
-    <input id="ugName" class="auth-input" placeholder="Gift Name (e.g. Golden Crown)" />
-    <input id="ugCost" type="number" class="auth-input" placeholder="Gold Price (e.g. 100)" />
-    <input id="ugMsg" class="auth-input" placeholder="Receiver message (optional)" />
-    <input id="ugImgUrl" class="auth-input" placeholder="Paste Image URL (optional)" />
-    <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">Or choose image from Gallery:</div>
-    <input id="ugFile" type="file" accept="image/*" class="auth-input" />
-    <button class="btn-main" onclick="uploadNewGift()">Upload Gift Now</button>
-  </div>
-
-  <!-- GIFT SHEET (DYNAMIC FROM LIST) -->
-  <div id="giftSheet" class="sheet">
-    <div class="sheet-head">
-      <span>Send Gift (100g = 20 Charm)</span>
-      <div style="display:flex;gap:6px;">
-        <button class="pill-btn" onclick="openSheet('uploadGiftSheet')">+ Upload</button>
-        <button class="icon-btn" onclick="closeAllSheets()">&times;</button>
+  <!-- FOUR-DOT ENTERTAINMENT & ROOM TOOLS MENU -->
+  <div id="fourDotModal" class="modal-bg" onclick="if(event.target===this)closeModal('fourDotModal')">
+    <div class="modal-box">
+      <div class="modal-head"><h3>Game Entertainment</h3><button class="close-btn" onclick="closeModal('fourDotModal')">×</button></div>
+      <div class="menu-grid">
+        <div class="menu-tile" onclick="throwRedPacket();closeModal('fourDotModal')"><span class="ico">🧧</span>Red Packet</div>
+        <div class="menu-tile" onclick="openDrawWidget()"><span class="ico">🎨</span>Draw</div>
+        <div class="menu-tile" onclick="closeModal('fourDotModal');openModal('bigWinnerModal')"><span class="ico">🎡</span>Big Winner</div>
+        <div class="menu-tile" onclick="closeModal('fourDotModal');openModal('bingoModal')"><span class="ico">🎱</span>Bingo</div>
+        <div class="menu-tile" onclick="closeModal('fourDotModal');openModal('luckyModal')"><span class="ico">🍀</span>Lucky No.</div>
       </div>
-    </div>
-    <div class="gift-grid" id="giftBoardGrid"></div>
-  </div>
-
-  <!-- OWNER SEAT ACTION SHEET -->
-  <div id="seatActionSheet" class="sheet action-sheet">
-    <button class="action-btn" id="saCloseBtn" onclick="seatAction('toggle_lock')">Close Seat</button>
-    <button class="action-btn" id="saMuteBtn" onclick="seatAction('toggle_mute')">Mute</button>
-    <button class="action-btn" onclick="seatAction('invite')">Invite</button>
-    <button class="action-btn" style="color:#ef4444;border:none;" onclick="closeAllSheets()">Cancel</button>
-  </div>
-
-  <!-- THREE-DOT MENU -->
-  <div id="roomMenuSheet" class="sheet">
-    <div class="sheet-head"><span>Room Modes & Menu</span><button class="icon-btn" onclick="closeAllSheets()">&times;</button></div>
-    <div class="gift-grid" style="grid-template-columns:repeat(5,1fr);margin-bottom:10px;">
-      <div class="gift-item" onclick="setRoomMode('normal')">Normal</div>
-      <div class="gift-item" onclick="setRoomMode('acquaint')">Acquaint</div>
-      <div class="gift-item" onclick="setRoomMode('auction')">Auction</div>
-      <div class="gift-item" onclick="setRoomMode('video')">Video</div>
-      <div class="gift-item" onclick="openSheet('fourDotSheet')">Game</div>
-    </div>
-    <div class="gift-grid">
-      <div class="gift-item" onclick="closeAllSheets();toast('Room link copied')">Share</div>
-      <div class="gift-item" onclick="reconnectVoice()">Fix Mic</div>
-      <div class="gift-item" onclick="openSheet('roomSettingsSheet')">Settings</div>
-      <div class="gift-item" onclick="exitRoomCompletely()">Exit</div>
-    </div>
-  </div>
-
-  <!-- ROOM SETTINGS -->
-  <div id="roomSettingsSheet" class="sheet">
-    <div class="sheet-head"><span>Voice Room Settings</span><button class="icon-btn" onclick="closeAllSheets()">&times;</button></div>
-    <input id="setRoomTitle" class="auth-input" placeholder="Room Name" />
-    <input id="setRoomAnn" class="auth-input" placeholder="Announcement message..." />
-    <button class="btn-main" style="margin-bottom:8px;" onclick="saveRoomBasics()">Save Title & Announcement</button>
-    <div class="set-row"><span>Partner Seat for Owner</span><input type="checkbox" checked onchange="toggleOwnerPartnerSeat(this.checked)" /></div>
-    <div class="set-row"><span>Normal Partner Pulse Lines</span><input type="checkbox" checked onchange="toggleNormalPartnerLines(this.checked)" /></div>
-    <div class="set-row"><span>Ban Text Chatting</span><input type="checkbox" id="togBanText" /></div>
-    <div style="text-align:center;font-size:11.5px;color:var(--muted);padding-top:4px;">Room ID: <b id="setRoomIdDisplay">---</b></div>
-  </div>
-
-  <!-- FOUR-DOT MENU -->
-  <div id="fourDotSheet" class="sheet">
-    <div class="sheet-head"><span>Room Tools & Games</span><button class="icon-btn" onclick="closeAllSheets()">&times;</button></div>
-    <div class="gift-grid" style="grid-template-columns:repeat(3,1fr);">
-      <div class="gift-item" onclick="sendRedEnv()">Red Env (5g)</div>
-      <div class="gift-item" onclick="openDrawWidget()">Draw</div>
-      <div class="gift-item" onclick="togglePK()">PK Mode</div>
-      <div class="gift-item" onclick="toast('Lucky: '+Math.floor(Math.random()*101))">Lucky #</div>
-      <div class="gift-item" onclick="toast('Lottery winner picked')">Lottery</div>
-      <div class="gift-item" onclick="openSheet('dailyTaskSheet')">Daily Tasks</div>
-    </div>
-  </div>
-
-  <!-- CLAN SHEET -->
-  <div id="clanSheet" class="sheet">
-    <div class="sheet-head">
-      <span>Clan System</span>
-      <div style="display:flex;gap:6px;">
-        <button class="icon-btn" onclick="openSheet('clanMenuSheet')">&#8942;</button>
-        <button class="icon-btn" onclick="closeAllSheets()">&times;</button>
-      </div>
-    </div>
-    <div class="glass-card">
-      <div style="font-size:12px;margin-bottom:6px;">Create new Clan: <b>12,000 Gold</b> (Name, Tag, Picture)</div>
-      <div style="display:flex;gap:6px;">
-        <input id="newClanName" class="auth-input" style="margin:0;" placeholder="Clan Name" />
-        <button class="pill-btn" onclick="createClan()">Create</button>
-      </div>
-    </div>
-    <div class="glass-card">
-      <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><b>Clan Chat</b><span class="tag-pill" id="clanActBadge">Lv 1 &bull; Act: 0</span></div>
-      <div id="clanChatBox" style="background:#fff;border-radius:10px;padding:8px;font-size:12px;min-height:60px;margin-bottom:8px;">
-        <div oncontextmenu="event.preventDefault();openGiftSheet()" onclick="openGiftSheet()" style="cursor:pointer;"><b>You:</b> Tap/long-press message to open Clan Gift Board</div>
-      </div>
-      <div style="display:flex;gap:6px;">
-        <button class="pill-btn" onclick="cheerClan()">Cheer (+50)</button>
-        <button class="pill-btn" style="background:#d97706;" onclick="donateClan(500)">Donate 500g (+10)</button>
+      <h4 style="font-size:13px;margin:10px 0 8px;">Room Tools (Owner / Admin / Co-owner)</h4>
+      <div class="menu-grid">
+        <div class="menu-tile" onclick="closeModal('fourDotModal');openModal('lotteryModal')"><span class="ico">🎰</span>Lottery</div>
+        <div class="menu-tile" onclick="closeModal('fourDotModal');openModal('pkModal')"><span class="ico">⚔️</span>PK Mode</div>
+        <div class="menu-tile" onclick="closeModal('fourDotModal');openModal('sfxModal')"><span class="ico">🔊</span>Sound FX</div>
+        <div class="menu-tile" onclick="toggleMicOrder()"><span class="ico">✋</span>Mic Order: <span id="moState">OFF</span></div>
+        <div class="menu-tile" onclick="closeModal('fourDotModal');openModal('scoreboardModal')"><span class="ico">📊</span>Scoreboard</div>
       </div>
     </div>
   </div>
 
-  <!-- CLAN 3-DOT SETTINGS -->
-  <div id="clanMenuSheet" class="sheet">
-    <div class="sheet-head"><span>Clan Levels 1–11 & Rules</span><button class="icon-btn" onclick="closeAllSheets()">&times;</button></div>
-    <table>
-      <tr><th>Lv</th><th>Activeness</th><th>Donation</th><th>L / D / A / Total</th></tr>
-      <tr><td>1&rarr;2</td><td>9,000</td><td>6,000</td><td>1/0/2/50 &rarr; 1/1/2/60</td></tr>
-      <tr><td>2&rarr;3</td><td>32k</td><td>25k</td><td>1/1/4/70</td></tr>
-      <tr><td>3&rarr;4</td><td>100k</td><td>78k</td><td>1/2/4/80</td></tr>
-      <tr><td>4&rarr;5</td><td>300k</td><td>200k</td><td>1/2/6/90</td></tr>
-      <tr><td>5&rarr;6</td><td>880k</td><td>600</td><td>1/3/6/100</td></tr>
-      <tr><td>6&rarr;7</td><td>2.4M</td><td>1.8M</td><td>1/3/8/120</td></tr>
-      <tr><td>7&rarr;8</td><td>6.24M</td><td>4.8M</td><td>1/4/8/140</td></tr>
-      <tr><td>8&rarr;9</td><td>15.6M</td><td>9M</td><td>1/4/8/160</td></tr>
-      <tr><td>9&rarr;10</td><td>37.5M</td><td>12M</td><td>1/4/8/180</td></tr>
-      <tr><td>10&rarr;11</td><td>63.75M</td><td>16M</td><td>1/4/8/200</td></tr>
-    </table>
-    <div style="font-size:11px;margin-top:8px;line-height:1.45;">
-      <b>Daily 02:00 AM Costs:</b> Gacha Med 600 &bull; Adv 1,000 &bull; Super 1,800 &bull; Clan Voice Room 2,000 Funds.<br>
-      <b>Weekly Activeness Chests:</b> 8k (Normal) &bull; 24k (N+Adv) &bull; 60k (N+Adv+Rare) &bull; 120k (2N+2Adv+Rare) &bull; 280k Lv8+ (2N+2Adv+Super).<br>
-      <b>Expiry:</b> Unclaimed chest items return to Leader Bag after 7 days (checked 02:00 AM daily).
+  <!-- GIFT DRAWER (RECEIVER STRIP + RETURN GOLD + CHARM) -->
+  <div id="giftModal" class="modal-bg" onclick="if(event.target===this)closeModal('giftModal')">
+    <div class="modal-box">
+      <div class="modal-head"><h3>Send Gift (20% Charm • 25%–5x Gold)</h3><button class="close-btn" onclick="closeModal('giftModal')">×</button></div>
+      <div style="font-size:11.5px;font-weight:800;margin-bottom:6px;">Select Receiver (Owner / Seated / Self):</div>
+      <div id="giftReceivers" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:8px;"></div>
+      <div id="giftDrawerList"></div>
     </div>
   </div>
 
-  <!-- WEDDING & DIVORCE -->
-  <div id="weddingSheet" class="sheet">
-    <div class="sheet-head"><span>Wedding Church & CP</span><button class="icon-btn" onclick="closeAllSheets()">&times;</button></div>
-    <div class="glass-card" style="font-size:12px;">Propose requires <b>3,000 Guard Points</b> + Ring from Shop.</div>
-    <input type="date" id="wedDate" class="auth-input" />
-    <select id="wedHall" class="auth-input"><option>Royal Lavender Cathedral</option><option>Starlight Crystal Hall</option><option>Sunset Garden Pavilion</option></select>
-    <button class="btn-main" style="margin-bottom:8px;" onclick="proposeCP()">Propose / Book Wedding</button>
-    <div style="display:flex;gap:8px;">
-      <button class="btn-main" style="background:#ef4444;" onclick="divorceForced()">Forced Divorce (2,000g)</button>
-      <button class="btn-main" style="background:#4f46e5;" onclick="closeAllSheets();toast('Pujari DM divorce request sent!')">Pujari Req</button>
+  <!-- DAILY TASKS (6 NORMAL + 2 VIP BOXES) -->
+  <div id="dailyTaskModal" class="modal-bg" onclick="if(event.target===this)closeModal('dailyTaskModal')">
+    <div class="modal-box">
+      <div class="modal-head"><h3>Daily Tasks</h3><button class="close-btn" onclick="closeModal('dailyTaskModal')">×</button></div>
+      <div class="box-grid-4">
+        <div class="t-box">📦<br>Normal</div><div class="t-box">📦<br>Normal</div><div class="t-box">📦<br>Normal</div><div class="t-box vip">👑<br>VIP</div>
+        <div class="t-box">📦<br>Normal</div><div class="t-box">📦<br>Normal</div><div class="t-box">📦<br>Normal</div><div class="t-box vip">👑<br>VIP</div>
+      </div>
+      <p style="font-size:11px;color:var(--muted);margin-bottom:10px;">Every task you completed will decrease the countdown of treasure box opening for one minute.</p>
+      <div class="set-row"><span>1. Follow a Voice Room</span><button id="t-follow" class="btn-pill sm" onclick="completeTask('follow')">Go</button></div>
+      <div class="set-row"><span>2. Send Gift for One Time</span><button id="t-gift" class="btn-pill sm" onclick="completeTask('gift')">Go</button></div>
+      <div class="set-row"><span>3. Send Message for One Time</span><button id="t-msg" class="btn-pill sm" onclick="completeTask('msg')">Go</button></div>
     </div>
   </div>
 
-  <!-- PROFILE & CHAT 3-DOT MENUS -->
-  <div id="profileMenuSheet" class="sheet">
-    <div class="sheet-head"><span>Profile 3-Dot Menu</span><button class="icon-btn" onclick="closeAllSheets()">&times;</button></div>
-    <div class="set-row"><span>Anonymous Visit</span><input type="checkbox" onchange="toast('Anonymous Visit toggled')" /></div>
-    <div class="set-row"><span>Don't View Their Moments</span><input type="checkbox" /></div>
-    <div class="set-row" style="cursor:pointer;" onclick="toast('Alias nickname updated')"><span>Change Alias Nickname</span><span>&rsaquo;</span></div>
-    <div class="set-row" style="cursor:pointer;" onclick="toast('Shared Guard delete request sent')"><span>Delete Shared Guard</span><span>&rsaquo;</span></div>
-    <div class="set-row" style="cursor:pointer;" onclick="toast('User blocked')"><span>Block / Report / Delete Friend</span><span>&rsaquo;</span></div>
-  </div>
-  <div id="chatMenuSheet" class="sheet">
-    <div class="sheet-head"><span>Chat 3-Dot Menu</span><button class="icon-btn" onclick="closeAllSheets()">&times;</button></div>
-    <div class="set-row"><span>View Profile ID</span><span>&rsaquo;</span></div>
-    <div class="set-row"><span>Change Alias</span><span>&rsaquo;</span></div>
-    <div class="set-row"><span>Create Group</span><span>&rsaquo;</span></div>
-    <div class="set-row"><span>Choose Background</span><span>&rsaquo;</span></div>
-    <div class="set-row"><span>Mute Notification</span><input type="checkbox" /></div>
-    <div class="set-row"><span>Block Gaming Invitation</span><input type="checkbox" /></div>
-    <div class="set-row"><span>Block & Report</span><span>&rsaquo;</span></div>
+  <!-- DRAW WIDGET -->
+  <div id="drawModal" class="modal-bg">
+    <div class="modal-box">
+      <div class="modal-head"><h3>Draw Widget (Painter: Z)</h3><button class="close-btn" onclick="closeModal('drawModal')">×</button></div>
+      <canvas id="drawCanvas" width="380" height="220"></canvas>
+      <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;align-items:center;">
+        <input type="color" id="penColor" value="#7c3aed" style="width:36px;height:32px;border:none;" />
+        <button class="btn-pill sm" onclick="penMode='pen'">Pen</button>
+        <button class="btn-pill sm" style="background:#6b7280;" onclick="penMode='eraser'">Eraser</button>
+        <button class="btn-pill sm red" onclick="clearCanvas()">Delete/Reset</button>
+        <button class="btn-pill sm gold" onclick="saveCanvas()">Save</button>
+      </div>
+    </div>
   </div>
 
-  <!-- VIP & CHARM LEVELS -->
-  <div id="vipSheet" class="sheet">
-    <div class="sheet-head"><span>VIP 2–11 & Charm Levels</span><button class="icon-btn" onclick="closeAllSheets()">&times;</button></div>
-    <table>
-      <tr><th>Charm Level</th><th>Pts</th><th>VIP</th><th>Growth Pts</th></tr>
-      <tr><td>Star 1–3</td><td>1k / 4k / 12k</td><td>VIP 2</td><td>1,000</td></tr>
-      <tr><td>Diamond 4–6</td><td>30k / 80k / 160k</td><td>VIP 3–4</td><td>5k / 25k</td></tr>
-      <tr><td>Crown 7–9</td><td>300k / 500k / 1M</td><td>VIP 5–6</td><td>60k / 140k</td></tr>
-      <tr><td>Crown 10–12</td><td>2M / 3.5M / 6M</td><td>VIP 7–8</td><td>300k / 600k</td></tr>
-      <tr><td>Crown 13–16</td><td>8.5M/12M/16M/26M</td><td>VIP 9–11</td><td>1.08M/2M/4.8M</td></tr>
-    </table>
+  <!-- BIG WINNER -->
+  <div id="bigWinnerModal" class="modal-bg" onclick="if(event.target===this)closeModal('bigWinnerModal')">
+    <div class="modal-box">
+      <div class="modal-head"><h3>Big Winner (3–8 Players)</h3><button class="close-btn" onclick="closeModal('bigWinnerModal')">×</button></div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+        <span class="stage-pill" onclick="toast('Gift 30 selected')">30</span><span class="stage-pill">90</span><span class="stage-pill">120</span>
+        <span class="stage-pill">150</span><span class="stage-pill">300</span><span class="stage-pill">520</span><span class="stage-pill">1200</span>
+        <span class="stage-pill">2000</span><span class="stage-pill">5200</span><span class="stage-pill">10000</span>
+      </div>
+      <div style="text-align:center;font-size:64px;margin:10px 0;">🎡</div>
+      <div style="display:flex;gap:8px;justify-content:center;">
+        <button class="btn-pill sm" onclick="toast('Entered Big Winner!')">Enter</button>
+        <button class="btn-pill sm gold" onclick="toast('Spinning Wheel! Winner chosen!')">Start</button>
+        <button class="btn-pill sm red" onclick="closeModal('bigWinnerModal')">Switch OFF</button>
+      </div>
+    </div>
   </div>
 
-  <div id="guardsSheet" class="sheet"><div class="sheet-head"><span>Guards List</span><button class="icon-btn" onclick="closeAllSheets()">&times;</button></div><div class="glass-card" id="guardsBody" style="font-size:12px;">Gift senders' charm points appear here.</div></div>
-  <div id="shopSheet" class="sheet"><div class="sheet-head"><span>Shop</span><button class="icon-btn" onclick="closeAllSheets()">&times;</button></div><div class="gift-grid" style="grid-template-columns:1fr 1fr;"><div class="gift-item" onclick="openSheet('topupSheet')">Buy Gold Coins</div><div class="gift-item" onclick="openSheet('uploadGiftSheet')">Upload Gift</div><div class="gift-item" onclick="buyRing()">Ring (3k Guard)</div><div class="gift-item" onclick="buyTagToken()">Tag Token (1k Guard)</div></div></div>
-  <div id="drawSheet" class="sheet"><div class="sheet-head"><span>Drawing Widget</span><button class="icon-btn" onclick="closeAllSheets()">&times;</button></div><canvas id="drawCanvas" width="380" height="220" style="background:#fff;border:2px solid var(--accent);border-radius:14px;touch-action:none;width:100%;"></canvas><div style="display:flex;justify-content:space-between;margin-top:8px;"><input type="color" id="drawColor" value="#7c3aed" /><button class="pill-btn" onclick="clearCanvas()">Reset</button><button class="pill-btn" onclick="saveCanvas()">Save</button></div></div>
-  <div id="dailyTaskSheet" class="sheet"><div class="sheet-head"><span>Daily Tasks</span><button class="icon-btn" onclick="closeAllSheets()">&times;</button></div><div class="set-row"><span>Follow a Voice Room</span><button class="pill-btn" onclick="this.textContent='Done'">Go</button></div><div class="set-row"><span>Send Gift Once</span><button class="pill-btn" onclick="this.textContent='Done'">Go</button></div></div>
-  <div id="createRoomSheet" class="sheet"><div class="sheet-head"><span>Create Permanent Room</span><button class="icon-btn" onclick="closeAllSheets()">&times;</button></div><input id="newRoomTitle" class="auth-input" placeholder="Room Name" /><select id="newRoomCat" class="auth-input"><option>Chats</option><option>Music</option><option>Friends</option><option>Game</option></select><button class="btn-main" onclick="createRoom()">Create Room</button></div>
-  <div id="miniGameSheet" class="sheet"><div class="sheet-head"><span id="mgTitle">Mini Game</span><button class="icon-btn" onclick="closeAllSheets()">&times;</button></div><div class="glass-card" style="text-align:center;"><div id="mgResult" style="font-size:26px;font-weight:900;margin:8px 0;">Ready</div><button class="btn-main" onclick="playMiniGameAction()">Play</button></div></div>
-  <div id="momentsSheet" class="sheet"><div class="sheet-head"><span>Moments</span><button class="icon-btn" onclick="closeAllSheets()">&times;</button></div><input id="momentInput" class="auth-input" placeholder="Share something..." /><button class="btn-main" onclick="postMoment()">Post</button><div id="momentsList" style="margin-top:8px;"></div></div>
-  <div id="findFriendSheet" class="sheet"><div class="sheet-head"><span>Find Player by ID</span><button class="icon-btn" onclick="closeAllSheets()">&times;</button></div><input id="searchPidInput" class="auth-input" placeholder="6-digit Player ID" /><button class="btn-main" onclick="searchFriend()">Search</button><div id="friendResult" style="margin-top:8px;"></div></div>
-  <div id="appSettingsSheet" class="sheet"><div class="sheet-head"><span>Settings</span><button class="icon-btn" onclick="closeAllSheets()">&times;</button></div><button class="btn-main" style="background:#ef4444;" onclick="logout()">Log Out</button></div>
-</div>
+  <!-- BINGO -->
+  <div id="bingoModal" class="modal-bg" onclick="if(event.target===this)closeModal('bingoModal')">
+    <div class="modal-box">
+      <div class="modal-head"><h3>Bingo (Max 4 Cards)</h3><button class="close-btn" onclick="closeModal('bingoModal')">×</button></div>
+      <div class="menu-grid">
+        <div class="menu-tile" onclick="toast('Bought 20 Coin Card')">20 Coins</div>
+        <div class="menu-tile" onclick="toast('Bought 50 Coin Card')">50 Coins</div>
+        <div class="menu-tile" onclick="toast('Bought 100 Coin Card')">100 Coins</div>
+        <div class="menu-tile" onclick="toast('Bought 500 Coin Card')">500 Coins</div>
+      </div>
+      <button class="btn-pill red sm" onclick="closeModal('bingoModal')">Switch OFF</button>
+    </div>
+  </div>
 
-<script>
-  const SUPABASE_URL = "https://ieqtuiqptyxdneshfeup.supabase.co";
-  const SUPABASE_ANON_KEY = "sb_publishable_fyxokvvMWK0fDDBZ2CwbAg_zzlll1_R";
-  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  <!-- LUCKY NUMBER -->
+  <div id="luckyModal" class="modal-bg" onclick="if(event.target===this)closeModal('luckyModal')">
+    <div class="modal-box" style="text-align:center;">
+      <div class="modal-head"><h3>Lucky Number (0–100)</h3><button class="close-btn" onclick="closeModal('luckyModal')">×</button></div>
+      <div style="font-size:56px;">🍀</div>
+      <div id="luckyVal" style="font-size:44px;font-weight:900;color:var(--primary);margin:8px 0;">--</div>
+      <button class="btn-pill" onclick="genLucky()">Tap for Lucky Number</button>
+    </div>
+  </div>
 
-  let me = null, activeRoom = null, allRooms = [];
-  let micMuted = false, spkMuted = false, showPulseLines = true;
-  let seatState = {}, selectedSeatKey = null;
-  let acqStages = ["Interact", "Select", "Reveal", "Confess"], acqIdx = 0;
-  let dailyContrib = 0, myCharm = 0, myVipPts = 0, myGuard = 0, dmSent = 0, clanAct = 0;
-  let rankCat = "Popularity", rankSub = "Today";
+  <!-- LOTTERY / PK / SFX / SCOREBOARD / RECORDS / EMOJIS -->
+  <div id="lotteryModal" class="modal-bg" onclick="if(event.target===this)closeModal('lotteryModal')">
+    <div class="modal-box">
+      <div class="modal-head"><h3>Room Lottery</h3><button class="close-btn" onclick="closeModal('lotteryModal')">×</button></div>
+      <select class="m-input"><option>Mic Users Only</option><option>All Members</option></select>
+      <select id="lotQty" class="m-input"><option value="1">1 Single Winner</option><option value="2">2 Two Winners</option><option value="3">3 Three Winners</option></select>
+      <button class="btn-pill" onclick="toast('Winner picked: Z!');closeModal('lotteryModal')">Start Lottery</button>
+    </div>
+  </div>
+  <div id="pkModal" class="modal-bg" onclick="if(event.target===this)closeModal('pkModal')">
+    <div class="modal-box">
+      <div class="modal-head"><h3>PK Competition</h3><button class="close-btn" onclick="closeModal('pkModal')">×</button></div>
+      <select class="m-input"><option>1v1 PK</option><option>Multiplayer PK</option><option>Fun Clash PK</option></select>
+      <select class="m-input"><option>Charm from Gifts (1:1)</option><option>Based on Gifts</option><option>Based on Votes</option></select>
+      <select class="m-input"><option>3 Minutes</option><option>5 Minutes</option><option>10 Minutes</option><option>15 Minutes</option><option>30 Minutes</option><option>60 Minutes</option></select>
+      <button class="btn-pill" onclick="startPK()">Start PK</button>
+      <button class="btn-pill red sm" onclick="stopPK()">OFF</button>
+    </div>
+  </div>
+  <div id="sfxModal" class="modal-bg" onclick="if(event.target===this)closeModal('sfxModal')">
+    <div class="modal-box">
+      <div class="modal-head"><h3>Sound Effects</h3><button class="close-btn" onclick="closeModal('sfxModal')">×</button></div>
+      <div class="menu-grid">
+        <div class="menu-tile" onclick="toast('😂 Laugh played!')">😂 Laugh</div>
+        <div class="menu-tile" onclick="toast('👏 Clapping!')">👏 Clapping</div>
+        <div class="menu-tile" onclick="toast('🍃 Autumn Wind!')">🍃 Wind</div>
+        <div class="menu-tile" onclick="toast('🤩 Wow!')">🤩 Wow</div>
+        <div class="menu-tile" onclick="toast('🐦 Crow!')">🐦 Crow</div>
+        <div class="menu-tile" onclick="toast('👎 Boos!')">👎 Boos</div>
+      </div>
+    </div>
+  </div>
+  <div id="scoreboardModal" class="modal-bg" onclick="if(event.target===this)closeModal('scoreboardModal')">
+    <div class="modal-box">
+      <div class="modal-head"><h3>Scoreboard</h3><button class="close-btn" onclick="closeModal('scoreboardModal')">×</button></div>
+      <select class="m-input"><option>Automatic Seat Selection</option><option>Manual Seat Selection</option></select>
+      <select class="m-input"><option>Automatic Scoring</option><option>Manual Scoring</option></select>
+      <button class="btn-pill" onclick="toast('Scoreboard Started!');closeModal('scoreboardModal')">Start Scoring</button>
+      <button class="btn-pill red sm" onclick="toast('Scoreboard OFF');closeModal('scoreboardModal')">Switch OFF</button>
+    </div>
+  </div>
+  <div id="recordsModal" class="modal-bg" onclick="if(event.target===this)closeModal('recordsModal')">
+    <div class="modal-box">
+      <div class="modal-head"><h3>Moderation Records</h3><button class="close-btn" onclick="closeModal('recordsModal')">×</button></div>
+      <div class="seg-tabs"><button class="seg-btn active">Kicked</button><button class="seg-btn">Mute/Unmute</button><button class="seg-btn">Lifted</button></div>
+      <p style="font-size:12px;color:var(--muted);">Operator-wise history with date &amp; time will appear here.</p>
+    </div>
+  </div>
+  <div id="emojiModal" class="modal-bg" onclick="if(event.target===this)closeModal('emojiModal')">
+    <div class="modal-box">
+      <div class="modal-head"><h3>Animated Gaming Emojis</h3><button class="close-btn" onclick="closeModal('emojiModal')">×</button></div>
+      <div class="menu-grid">
+        <div class="menu-tile" onclick="sendEmoji('😂🔥')">😂🔥</div><div class="menu-tile" onclick="sendEmoji('💖✨')">💖✨</div>
+        <div class="menu-tile" onclick="sendEmoji('🎉👑')">🎉👑</div><div class="menu-tile" onclick="sendEmoji('😎💎')">😎💎</div>
+        <div class="menu-tile" onclick="sendEmoji('🥳🎵')">🥳🎵</div><div class="menu-tile" onclick="sendEmoji('😍🌹')">😍🌹</div>
+      </div>
+    </div>
+  </div>
 
-  // === DYNAMIC GIFT LIST (WITH LOCALSTORAGE PERSISTENCE FOR UPLOADED GIFTS) ===
-  const defaultGifts = [
-    { name: "Apple", cost: 100, msg: "Sweet vibes!", img: "" },
-    { name: "Rose", cost: 30, msg: "For you", img: "" },
-    { name: "Car", cost: 520, msg: "Zoom zoom!", img: "" },
-    { name: "Crown", cost: 2000, msg: "Royal respect", img: "" }
-  ];
-  let giftsCatalog = JSON.parse(localStorage.getItem("playzee_gifts") || "null") || defaultGifts;
+  <!-- TOP-UP / EVENTS / PROFILE / CLAN / CHURCH / SHOP / RANKING -->
+  <div id="topupModal" class="modal-bg" onclick="if(event.target===this)closeModal('topupModal')">
+    <div class="modal-box">
+      <div class="modal-head"><h3>Top-Up Store</h3><button class="close-btn" onclick="closeModal('topupModal')">×</button></div>
+      <div class="seg-tabs">
+        <button class="seg-btn active" id="seg-coins" onclick="loadTopupList('coins')">Gold Coins</button>
+        <button class="seg-btn" id="seg-vip" onclick="loadTopupList('vip')">VIP Plans</button>
+        <button class="seg-btn" id="seg-rp" onclick="loadTopupList('rp')">Red Packet</button>
+      </div>
+      <div id="topupContent">Loading...</div>
+    </div>
+  </div>
+  <div id="eventsModal" class="modal-bg" onclick="if(event.target===this)closeModal('eventsModal')">
+    <div class="modal-box"><div class="modal-head"><h3>Active Events</h3><button class="close-btn" onclick="closeModal('eventsModal')">×</button></div><div id="eventsContent">Loading...</div></div>
+  </div>
+  <div id="momentsModal" class="modal-bg" onclick="if(event.target===this)closeModal('momentsModal')">
+    <div class="modal-box"><div class="modal-head"><h3>Server Moments</h3><button class="close-btn" onclick="closeModal('momentsModal')">×</button></div><div id="momentsContent">Loading...</div></div>
+  </div>
+  <div id="profileModal" class="modal-bg" onclick="if(event.target===this)closeModal('profileModal')">
+    <div class="modal-box">
+      <div class="modal-head"><h3>Profile • Z</h3><button class="close-btn" onclick="closeModal('profileModal')">×</button></div>
+      <div class="rate-card"><div><strong>Male • Star 1 • ID: 488682</strong><div style="font-size:11.5px;color:var(--muted);">Guard Points: 3,200 • VIP 1</div></div></div>
+      <div class="set-row"><span>Gift Wall (Apple, Rose, Car, Crown)</span><span>&gt;</span></div>
+      <div class="set-row"><span>Recent Received Gifts</span><span>&gt;</span></div>
+      <div class="set-row"><span>Relationship Tags (Bestie, Bro, Confidant)</span><span>&gt;</span></div>
+      <div class="set-row"><span>Guards List</span><span>&gt;</span></div>
+      <div class="set-row"><span>Advance Voice Room</span><span>&gt;</span></div>
+      <div class="set-row"><span>Anonymous Visit / Block / Alias</span><span>⋮</span></div>
+    </div>
+  </div>
+  <div id="clanModal" class="modal-bg" onclick="if(event.target===this)closeModal('clanModal')">
+    <div class="modal-box">
+      <div class="modal-head"><h3>Clan System (Level 1–11)</h3><button class="close-btn" onclick="closeModal('clanModal')">×</button></div>
+      <p style="font-size:11.5px;color:var(--muted);margin-bottom:8px;">10 Gold Gift = +1 Activeness • 50 Gold Donate = +1 • Cheer = +50 • Daily Funds deducted at 02:00 AM</p>
+      <input class="m-input" placeholder="Clan Name & Tag" />
+      <button class="btn-pill" onclick="toast('Clan created!');closeModal('clanModal')">Create Clan (12,000 Gold)</button>
+    </div>
+  </div>
+  <div id="churchModal" class="modal-bg" onclick="if(event.target===this)closeModal('churchModal')">
+    <div class="modal-box">
+      <div class="modal-head"><h3>Wedding Church &amp; CP</h3><button class="close-btn" onclick="closeModal('churchModal')">×</button></div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:8px;">Min 3,000 Guard Points required • Forced Divorce: 2,000 Gold • Mutual Divorce via Pujari DM</p>
+      <input class="m-input" placeholder="Partner ID" />
+      <button class="btn-pill" onclick="toast('Ring proposal sent!');closeModal('churchModal')">Propose with Ring</button>
+    </div>
+  </div>
+  <div id="shopModal" class="modal-bg" onclick="if(event.target===this)closeModal('shopModal')">
+    <div class="modal-box">
+      <div class="modal-head"><h3>Shop (Rings &amp; Tag Tokens)</h3><button class="close-btn" onclick="closeModal('shopModal')">×</button></div>
+      <div class="rate-card"><strong>Wedding Ring (CP)</strong><button class="btn-pill sm" onclick="toast('Ring bought!')">Buy</button></div>
+      <div class="rate-card"><strong>Tag Token (Min 1,000 Guard)</strong><button class="btn-pill sm" onclick="toast('Tag Token bought!')">Buy</button></div>
+    </div>
+  </div>
+  <div id="rankingModal" class="modal-bg" onclick="if(event.target===this)closeModal('rankingModal')">
+    <div class="modal-box">
+      <div class="modal-head"><h3>Rankings (Today / Yesterday / Annual)</h3><button class="close-btn" onclick="closeModal('rankingModal')">×</button></div>
+      <div class="rate-card"><strong>Popularity Top 50 (Charm)</strong><span class="title-badge">OVERLOAD</span></div>
+      <div class="rate-card"><strong>VIP Ranking (Growth Pts)</strong><span class="title-badge">RICHIE RICH</span></div>
+      <div class="rate-card"><strong>Couple / BFF (Soulmate 7d)</strong><span>💕</span></div>
+      <div class="rate-card"><strong>Room Ranking (Hot Champion 3d)</strong><span>🔥</span></div>
+      <div class="rate-card"><strong>Clan Ranking (Activeness)</strong><span>🛡️</span></div>
+    </div>
+  </div>
+  <div id="friendModal" class="modal-bg" onclick="if(event.target===this)closeModal('friendModal')">
+    <div class="modal-box">
+      <div class="modal-head"><h3>Find Friend by ID</h3><button class="close-btn" onclick="closeModal('friendModal')">×</button></div>
+      <input class="m-input" placeholder="Enter Player ID (e.g. 488682)" />
+      <button class="btn-pill" onclick="toast('Friend request sent!');closeModal('friendModal')">Search &amp; Add</button>
+    </div>
+  </div>
+  <div id="toast"></div>
 
-  function renderGiftBoard() {
-    const grid = document.getElementById("giftBoardGrid");
-    if (!grid) return;
-    grid.innerHTML = giftsCatalog.map((g, i) => `
-      <div class="gift-item" onclick="sendGiftByIndex(${i})">
-        ${g.img ? `<img class="gift-img" src="${escapeHtml(g.img)}" alt="${escapeHtml(g.name)}" />` : ""}
-        <div>${escapeHtml(g.name)}</div>
-        <div style="color:var(--gold);font-size:10.5px;">${g.cost}g</div>
-      </div>`).join("");
-  }
-  function openGiftSheet() { renderGiftBoard(); openSheet("giftSheet"); }
-  function sendGiftByIndex(i) {
-    const g = giftsCatalog[i]; if (!g) return;
-    sendGift(g.cost, g.name, g.msg || "");
-  }
-  function uploadNewGift() {
-    const name = document.getElementById("ugName").value.trim();
-    const cost = parseInt(document.getElementById("ugCost").value || "0", 10);
-    const msg = document.getElementById("ugMsg").value.trim();
-    const url = document.getElementById("ugImgUrl").value.trim();
-    const fileInput = document.getElementById("ugFile");
+  <script>
+    const SUPABASE_URL = "https://ieqtuiqptyxdneshfeup.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_fyxokvvMWK0fDDBZ2CwbAg_zzlll1_R";
+    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    if (!name || cost <= 0) return toast("Enter valid gift name & gold price");
+    let roomMode = "normal";
+    let isMicOn = false, isSpkOn = true, micStream = null, micOrderOn = false;
+    let giftSoundOn = true, roomPass = "", dailyContribution = 0, goldBal = 154;
+    let dmCount = 0, pkActive = false, selectedReceiver = "Z (Owner)";
+    const seats = ["", "", "", "", "", "", "", ""];
 
-    const saveGift = (imgSrc) => {
-      giftsCatalog.push({ name, cost, msg, img: imgSrc });
-      localStorage.setItem("playzee_gifts", JSON.stringify(giftsCatalog));
-      document.getElementById("ugName").value = "";
-      document.getElementById("ugCost").value = "";
-      document.getElementById("ugMsg").value = "";
-      document.getElementById("ugImgUrl").value = "";
-      fileInput.value = "";
-      renderGiftBoard();
-      openSheet("giftSheet");
-      toast(`${name} uploaded to Gift Panel!`);
-    };
+    function toast(m) { const t = document.getElementById("toast"); t.textContent = m; t.style.display = "block"; setTimeout(() => t.style.display = "none", 2200); }
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
-    if (fileInput.files && fileInput.files[0]) {
-      const reader = new FileReader();
-      reader.onload = e => saveGift(e.target.result);
-      reader.readAsDataURL(fileInput.files[0]);
-    } else {
-      saveGift(url);
+    function switchTab(tab) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+      document.getElementById("tab-" + tab).classList.add("active");
+      document.querySelector(`.nav-item[data-tab="${tab}"]`).classList.add("active");
     }
-  }
 
-  // === BUY GOLD COINS (TOP-UP) ===
-  async function buyGoldPack(coins, inr) {
-    if (!me) return toast("Please login first");
-    const newGold = (me.gold_coins || 0) + coins;
-    me.gold_coins = newGold;
-    const { error } = await sb.from("users").update({ gold_coins: newGold }).eq("id", me.id);
-    if (error) return toast("Error updating wallet: " + error.message);
-    updateStatsUI();
-    closeAllSheets();
-    toast(`Added ${coins.toLocaleString()} Gold Coins (₹${inr} pack)`);
-  }
-
-  // === CHARM LEVEL CALCULATOR ===
-  function getCharmLabel(c) {
-    if (c >= 26000000) return "Crown 16"; if (c >= 16000000) return "Crown 15";
-    if (c >= 12000000) return "Crown 14"; if (c >= 8500000) return "Crown 13";
-    if (c >= 6000000) return "Crown 12";  if (c >= 3500000) return "Crown 11";
-    if (c >= 2000000) return "Crown 10";  if (c >= 1000000) return "Crown 9";
-    if (c >= 500000) return "Crown 8";    if (c >= 300000) return "Crown 7";
-    if (c >= 160000) return "Diamond 6";  if (c >= 80000) return "Diamond 5";
-    if (c >= 30000) return "Diamond 4";   if (c >= 12000) return "Star 3";
-    if (c >= 4000) return "Star 2";       return "Star 1";
-  }
-
-  // === REAL WEBRTC VOICE + SEAT SYNC ===
-  let localStream = null, voiceChannel = null, peers = {};
-  const RTC_CONFIG = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun1.l.google.com:19302" }] };
-
-  function setVoiceStatus(t, ok=false) {
-    const p = document.getElementById("voiceStatusPill"); if (p) p.textContent = t;
-    const d = document.getElementById("liveVoiceDot"); if (d) d.style.background = ok ? "#22c55e" : "#f59e0b";
-  }
-  async function startVoiceRoom(roomCode) {
-    await stopVoiceRoom();
-    setVoiceStatus("Requesting mic...");
-    try {
-      localStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false });
-      localStream.getAudioTracks().forEach(t => t.enabled = !micMuted);
-    } catch { setVoiceStatus("Mic blocked — allow mic"); }
-
-    const myId = me.id;
-    voiceChannel = sb.channel("voice_" + roomCode, { config: { presence: { key: myId }, broadcast: { self: false } } });
-    voiceChannel.on("presence", { event: "sync" }, () => {
-      const ids = Object.keys(voiceChannel.presenceState());
-      document.getElementById("stageActiveCount").textContent = Math.max(1, ids.length);
-      setVoiceStatus(`Live Voice ON • ${ids.length} in room`, true);
-    });
-    voiceChannel.on("presence", { event: "join" }, async ({ key }) => {
-      if (key === myId) return;
-      voiceChannel.send({ type: "broadcast", event: "seat_sync", payload: { seats: seatState } });
-      if (myId > key) {
-        const pc = createPeer(key);
-        const offer = await pc.createOffer();
-        await pc.setLocalDescription(offer);
-        voiceChannel.send({ type: "broadcast", event: "signal", payload: { to: key, from: myId, sdp: offer } });
+    // --- VOICE ROOM ENTRY & GUIDELINES ---
+    function enterVoiceRoom(isVip) {
+      document.getElementById("roomOverlay").classList.add("open");
+      document.getElementById("floatingRoomRibbon").style.display = "none";
+      const box = document.getElementById("roomChatBox");
+      if (!box.innerHTML.trim()) {
+        addChat("System", "Welcome to PlayZee Voice Room. Erotic cursing and illegal contents are strictly forbidden in this voice room. We advocate healthy gaming and internet profile. Police officers will be cruising 24/7. Minors should only use this feature with parental or guardian knowledge and take care to protect personal privacy. Please report whenever you find any violation and abide by regulation of the voice room.", true);
+        addChat("System", "This room applies High Quality Mode. The tone quality will be improved and more traffic will be consumed.", true);
       }
-    });
-    voiceChannel.on("presence", { event: "leave" }, ({ key }) => {
-      closePeer(key);
-      Object.keys(seatState).forEach(k => { if (seatState[k]?.userId === key) delete seatState[k]; });
-      renderAllSeats();
-    });
-    voiceChannel.on("broadcast", { event: "seat_sync" }, ({ payload }) => { if (payload?.seats) { seatState = payload.seats; renderAllSeats(); } });
-    voiceChannel.on("broadcast", { event: "signal" }, async ({ payload }) => {
-      if (!payload || payload.to !== myId) return;
-      const pc = peers[payload.from] || createPeer(payload.from);
-      if (payload.sdp) {
-        await pc.setRemoteDescription(new RTCSessionDescription(payload.sdp));
-        if (payload.sdp.type === "offer") {
-          const ans = await pc.createAnswer(); await pc.setLocalDescription(ans);
-          voiceChannel.send({ type: "broadcast", event: "signal", payload: { to: payload.from, from: myId, sdp: ans } });
-        }
-      } else if (payload.candidate) {
-        try { await pc.addIceCandidate(new RTCIceCandidate(payload.candidate)); } catch {}
+      renderRoomStage();
+      if (isVip) {
+        const b = document.getElementById("vipEntryBanner");
+        b.textContent = "✨ VIP 1 • Z entered the Voice Room ✨"; b.style.display = "block";
+        setTimeout(() => b.style.display = "none", 3200);
+      } else {
+        const nv = document.getElementById("nonVipEntry");
+        nv.textContent = "Z entered"; nv.style.display = "block";
+        setTimeout(() => nv.style.display = "none", 2500);
       }
-    });
-    voiceChannel.on("broadcast", { event: "chat" }, ({ payload }) => { if (payload?.text) appendChat(payload.name || "User", payload.text); });
-    voiceChannel.subscribe(async s => {
-      if (s === "SUBSCRIBED") {
-        await voiceChannel.track({ name: me.display_name, pid: me.player_id });
-        setVoiceStatus("Live Voice Connected", true);
-      }
-    });
-  }
-  function createPeer(peerId) {
-    if (peers[peerId]) return peers[peerId];
-    const pc = new RTCPeerConnection(RTC_CONFIG); peers[peerId] = pc;
-    if (localStream) localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
-    pc.onicecandidate = e => { if (e.candidate && voiceChannel) voiceChannel.send({ type: "broadcast", event: "signal", payload: { to: peerId, from: me.id, candidate: e.candidate } }); };
-    pc.ontrack = e => {
-      let a = document.getElementById("audio_" + peerId);
-      if (!a) { a = document.createElement("audio"); a.id = "audio_" + peerId; a.autoplay = true; a.playsInline = true; document.getElementById("remoteAudioContainer").appendChild(a); }
-      a.srcObject = e.streams[0]; a.muted = spkMuted; a.play().catch(() => {});
-    };
-    return pc;
-  }
-  function closePeer(id) { if (peers[id]) { peers[id].close(); delete peers[id]; } const el = document.getElementById("audio_" + id); if (el) el.remove(); }
-  async function stopVoiceRoom() {
-    Object.keys(peers).forEach(closePeer);
-    if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
-    if (voiceChannel) { await sb.removeChannel(voiceChannel); voiceChannel = null; }
-    document.getElementById("remoteAudioContainer").innerHTML = "";
-  }
-  function broadcastSeats() { if (voiceChannel) voiceChannel.send({ type: "broadcast", event: "seat_sync", payload: { seats: seatState } }); }
-  function reconnectVoice() { closeAllSheets(); if (activeRoom) startVoiceRoom(activeRoom.room_code || activeRoom.room_id); }
-  function toggleMic() { micMuted = !micMuted; if (localStream) localStream.getAudioTracks().forEach(t => t.enabled = !micMuted); const b = document.getElementById("roomMicBtn"); b.textContent = micMuted ? "OFF" : "MIC"; b.style.background = micMuted ? "#ef4444" : "#22c55e"; }
-  function toggleSpeaker() { spkMuted = !spkMuted; document.querySelectorAll("#remoteAudioContainer audio").forEach(a => a.muted = spkMuted); document.getElementById("roomSpkBtn").textContent = spkMuted ? "MUTE" : "SPK"; }
-
-  // === SEATS ===
-  function isRoomOwner() { return me && activeRoom && activeRoom.owner_id === me.id; }
-  function seatHTML(key, label) {
-    const st = seatState[key];
-    if (st?.locked) return `<div class="seat-wrap" onclick="onSeatTap('${key}')"><div class="seat-circle locked">L</div><div class="seat-name">Closed</div></div>`;
-    if (st?.userId) return `<div class="seat-wrap" onclick="onSeatTap('${key}')"><div class="seat-circle occupied">${escapeHtml((st.name||"U")[0].toUpperCase())}</div><div class="seat-name">${st.muted ? "(M) " : ""}${escapeHtml(st.name)}</div></div>`;
-    return `<div class="seat-wrap" onclick="onSeatTap('${key}')"><div class="seat-circle">+</div><div class="seat-name">${label}</div></div>`;
-  }
-  function renderAllSeats() {
-    document.getElementById("ownerPartnerWrap").innerHTML = seatHTML("partner", "Partner");
-    document.getElementById("seatsPairsGrid").innerHTML = [[2,3],[4,5],[6,7],[8,9]].map(([a,b]) => `
-      <div class="seat-pair">${seatHTML("s"+a, "Seat "+a)}${showPulseLines ? '<span class="pulse-line">~</span>' : ''}${seatHTML("s"+b, "Seat "+b)}</div>`).join("");
-    document.getElementById("acqSeats6").innerHTML = Array.from({length:6}, (_,i)=>seatHTML("acq"+i,"Seat")).join("");
-    document.getElementById("aucSeats9").innerHTML = Array.from({length:9}, (_,i)=>seatHTML("auc"+i, i<3 ? "VIP "+(i+1) : "Seat "+(i+1))).join("");
-    document.getElementById("videoSeats12").innerHTML = Array.from({length:12}, (_,i)=> `<div style="text-align:center;" onclick="onSeatTap('v${i}')"><div class="seat-circle" style="width:34px;height:34px;font-size:12px;">${seatState['v'+i]?.userId ? 'U' : '+'}</div></div>`).join("");
-  }
-  function onSeatTap(key) {
-    selectedSeatKey = key; const st = seatState[key];
-    if (isRoomOwner()) {
-      document.getElementById("saCloseBtn").textContent = st?.locked ? "Open Seat" : "Close Seat";
-      document.getElementById("saMuteBtn").textContent = st?.muted ? "Unmute" : "Mute";
-      openSheet("seatActionSheet"); return;
     }
-    if (st?.locked) return toast("Seat closed by Owner");
-    if (st?.userId && st.userId !== me.id) return toast(`Occupied by ${st.name}`);
-    if (st?.userId === me.id) delete seatState[key];
-    else { Object.keys(seatState).forEach(k => { if (seatState[k]?.userId === me.id) delete seatState[k]; }); seatState[key] = { userId: me.id, name: me.display_name, locked: false, muted: false }; }
-    renderAllSeats(); broadcastSeats();
-  }
-  function seatAction(act) {
-    closeAllSheets(); if (!selectedSeatKey) return; if (!seatState[selectedSeatKey]) seatState[selectedSeatKey] = {};
-    if (act === "toggle_lock") seatState[selectedSeatKey].locked = !seatState[selectedSeatKey].locked;
-    if (act === "toggle_mute") seatState[selectedSeatKey].muted = !seatState[selectedSeatKey].muted;
-    if (act === "invite") toast("Invite sent to room members");
-    renderAllSeats(); broadcastSeats();
-  }
-  function toggleOwnerPartnerSeat(on) { document.getElementById("ownerPartnerWrap").style.display = on ? "block" : "none"; document.getElementById("ownerPulseLine").style.display = on ? "block" : "none"; }
-  function toggleNormalPartnerLines(on) { showPulseLines = on; renderAllSeats(); }
 
-  // === MODES ===
-  function setRoomMode(m) {
-    closeAllSheets();
-    ["Normal","Acquaint","Auction","Video"].forEach(x => document.getElementById("mode"+x+"Wrap").style.display = m === x.toLowerCase() ? "block" : "none");
-    toast("Mode: " + m.toUpperCase());
-  }
-  function nextAcquaintStage() { acqIdx = (acqIdx + 1) % acqStages.length; document.getElementById("acqStageBadge").textContent = acqStages[acqIdx]; }
-  function switchAuctionSub(sub) {
-    document.getElementById("aucBidBody").style.display = sub === "bid" ? "block" : "none";
-    document.getElementById("aucRelBody").style.display = sub === "rel" ? "block" : "none";
-  }
-  function joinAuctionBid() {
-    const amt = parseInt(document.getElementById("aucBidAmt").value || "0", 10);
-    if (amt < 5 || amt > 500000) return toast("Bid must be 5 to 5,00,000 Gold");
-    toast(`Bid placed: ${document.getElementById("aucRelSel").value} (${amt} Gold)`);
-  }
-  function buyBffTagCombo() { sendGift(8000, document.getElementById("bffTagSel").value + " Tag x80 Combo", "BFF Tag Unlocked!"); }
-  function loadYoutubeVideo() {
-    const m = document.getElementById("ytUrlInput").value.trim().match(/(?:v=|youtu\.be\/)([A-Za-z0-9_-]{11})/);
-    if (!m) return toast("Paste a valid YouTube link");
-    document.getElementById("ytEmbedWrap").innerHTML = `<iframe width="100%" height="150" src="https://www.youtube.com/embed/${m[1]}?autoplay=1" frameborder="0" allowfullscreen style="border-radius:10px;"></iframe>`;
-  }
-  function togglePK() { closeAllSheets(); document.getElementById("roomStage").classList.toggle("pk-active"); toast("PK Mode toggled"); }
+    function minimizeRoom() {
+      document.getElementById("roomOverlay").classList.remove("open");
+      document.getElementById("floatingRoomRibbon").style.display = "flex";
+      document.getElementById("ribRoomName").textContent = document.getElementById("rmTitle").textContent;
+      toast("Room minimized — Audio stays active!");
+    }
+    function reenterRoom() {
+      document.getElementById("floatingRoomRibbon").style.display = "none";
+      document.getElementById("roomOverlay").classList.add("open");
+    }
+    function exitRoomCompletely(e) {
+      if (e) e.stopPropagation();
+      document.getElementById("roomOverlay").classList.remove("open");
+      document.getElementById("floatingRoomRibbon").style.display = "none";
+      closeModal("roomMenuModal");
+      if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+      isMicOn = false; document.getElementById("micBtn").classList.remove("on");
+      toast("Exited Voice Room");
+    }
 
-  // === GIFTS, CHARM, VIP GROWTH, CLAN, CP, DM ===
-  async function sendGift(cost, name, rMsg="") {
-    closeAllSheets();
-    if ((me.gold_coins || 0) < cost) return toast("Not enough Gold — tap + to Buy Gold");
-    me.gold_coins -= cost;
-    const charmGain = Math.floor(cost * 0.2);
-    myCharm += charmGain; myGuard += charmGain;
-    dailyContrib += Math.floor(cost / 5);
-    if (me.vip_level > 0) myVipPts += Math.floor(cost / 100);
-    await sb.from("users").update({ gold_coins: me.gold_coins }).eq("id", me.id);
-    updateStatsUI();
-    const extra = rMsg ? ` (${rMsg})` : "";
-    appendChat("Gift", `${me.display_name} sent ${name} x1${extra} • +${charmGain} Charm`);
-    document.getElementById("myRecentGift").textContent = `${me.display_name} sent ${name} (Just now)`;
-  }
-  function sendRedEnv() { closeAllSheets(); if ((me.gold_coins || 0) < 5) return toast("Need 5 Gold"); me.gold_coins -= 5; dailyContrib += 1; updateStatsUI(); appendChat("Red Env", "5 Gold sent (+1 Room Pop)"); }
-  function buyRing() { if (myGuard < 3000) return toast("Need min 3,000 Guard Points"); toast("Ring purchased!"); }
-  function buyTagToken() { if (myGuard < 1000) return toast("Need min 1,000 Guard Points"); toast("Tag Token purchased!"); }
-  function proposeCP() { if (myGuard < 3000) return toast("Need min 3,000 Guard Points to propose CP"); closeAllSheets(); toast("Wedding booked at " + document.getElementById("wedHall").value); }
-  function divorceForced() { if ((me.gold_coins || 0) < 2000) return toast("Need 2,000 Gold"); me.gold_coins -= 2000; updateStatsUI(); closeAllSheets(); toast("Forced divorce completed"); }
-  function createClan() { if ((me.gold_coins || 0) < 12000) return toast("Need 12,000 Gold to create a Clan"); me.gold_coins -= 12000; updateStatsUI(); toast("Clan created!"); }
-  function cheerClan() { clanAct += 50; document.getElementById("clanActBadge").textContent = `Lv 1 • Act: ${clanAct}`; toast("Cheered (+50 Activeness)"); }
-  function donateClan(g) { if ((me.gold_coins || 0) < g) return toast("Not enough Gold"); me.gold_coins -= g; clanAct += Math.floor(g/50); document.getElementById("clanActBadge").textContent = `Lv 1 • Act: ${clanAct}`; updateStatsUI(); }
-  function sendDM() {
-    if (dmSent >= 3) return toast("Non-friend limit reached (3 messages)");
-    const inp = document.getElementById("dmInput"), v = inp.value.trim(); if (!v) return;
-    dmSent++; document.getElementById("dmLimitBadge").textContent = `Non-Friend Limit: ${dmSent}/3`;
-    document.getElementById("dmMessages").innerHTML += `<div><b>You:</b> ${escapeHtml(v)}</div>`; inp.value = "";
-  }
-  function updateStatsUI() {
-    document.querySelectorAll(".my-gold").forEach(el => el.textContent = (me?.gold_coins || 0).toLocaleString());
-    document.getElementById("myCharmVal").textContent = myCharm;
-    document.getElementById("myCharmBadge").textContent = getCharmLabel(myCharm);
-    document.getElementById("myVipPts").textContent = myVipPts;
-    document.getElementById("myGuardVal").textContent = myGuard;
-    document.getElementById("stageDailyContrib").textContent = dailyContrib;
-  }
+    // Draggable Floating Ribbon
+    const rib = document.getElementById("floatingRoomRibbon");
+    let dragX = 0, dragY = 0, isDrag = false;
+    rib.addEventListener("touchstart", e => {
+      isDrag = true; const t = e.touches[0];
+      dragX = t.clientX - rib.offsetLeft; dragY = t.clientY - rib.offsetTop;
+    });
+    rib.addEventListener("touchmove", e => {
+      if (!isDrag) return; e.preventDefault(); const t = e.touches[0];
+      rib.style.left = Math.max(4, Math.min(window.innerWidth - 130, t.clientX - dragX)) + "px";
+      rib.style.top = Math.max(4, Math.min(window.innerHeight - 60, t.clientY - dragY)) + "px";
+      rib.style.right = "auto"; rib.style.bottom = "auto";
+    });
+    rib.addEventListener("touchend", () => { isDrag = false; });
 
-  // === FULL RANKING ===
-  const rkSubs = {
-    Popularity: ["Today", "Yesterday", "Celebrity", "Annual"],
-    VIP: ["Today", "Yesterday", "Celebrity", "Annual"],
-    Couple: ["Weekly", "Total", "Blessings"],
-    Room: ["Daily", "Weekly", "Total"],
-    BFF: ["Weekly", "Total"],
-    Clan: ["Weekly", "Total"]
-  };
-  function openRanking() { document.getElementById("rankingStage").style.display = "flex"; renderRanking(); }
-  function setRankCat(cat, el) {
-    rankCat = cat; rankSub = rkSubs[cat][0];
-    document.querySelectorAll(".rk-tab").forEach(t => t.classList.remove("active")); el.classList.add("active");
-    renderRanking();
-  }
-  async function renderRanking() {
-    document.getElementById("rkSubRow").innerHTML = rkSubs[rankCat].map(s => `<div class="rk-pill ${rankSub===s?'active':''}" onclick="rankSub='${s}';renderRanking();">${s}</div>`).join("");
-    const { data } = await sb.from("users").select("display_name,gold_coins,vip_level").order("gold_coins", { ascending: false }).limit(50);
-    const list = data && data.length ? data : [{ display_name: "Pablo", gold_coins: 145406 }, { display_name: "Aamir", gold_coins: 92796 }, { display_name: "Raha", gold_coins: 80163 }];
-    document.getElementById("rkBody").innerHTML = `
-      <div class="rk-podium">
-        <div class="rk-pod"><div class="rk-av">${escapeHtml((list[1]?.display_name||"2")[0])}</div><div style="font-size:11px;font-weight:800;">${escapeHtml(list[1]?.display_name||"-")}</div><div style="font-size:10px;color:#f5c542;">${list[1]?.gold_coins||0}</div></div>
-        <div class="rk-pod first"><div class="rk-av">${escapeHtml((list[0]?.display_name||"1")[0])}</div><div style="font-size:11px;font-weight:800;">${escapeHtml(list[0]?.display_name||"-")}</div><div style="font-size:10px;color:#f5c542;">${list[0]?.gold_coins||0}</div></div>
-        <div class="rk-pod"><div class="rk-av">${escapeHtml((list[2]?.display_name||"3")[0])}</div><div style="font-size:11px;font-weight:800;">${escapeHtml(list[2]?.display_name||"-")}</div><div style="font-size:10px;color:#f5c542;">${list[2]?.gold_coins||0}</div></div>
-      </div>
-      ${list.slice(3).map((u,i)=>`<div class="rk-row"><b style="width:24px;color:#f5c542;">#${i+4}</b><span style="flex:1;font-weight:700;">${escapeHtml(u.display_name||"Player")}</span><span style="color:#f5c542;">${u.gold_coins||0}</span></div>`).join("")}
-    `;
-    const cta = { Popularity: "To Receive Gifts", VIP: "Activate VIP", Couple: "Propose", Room: "Enter", BFF: "View BFF", Clan: "Open Clan" }[rankCat];
-    document.getElementById("rkSticky").innerHTML = `<div><b>${escapeHtml(me?.display_name||"You")}</b><div style="font-size:10.5px;color:#d8b4fe;">Charm: ${myCharm} &bull; VIP Pts: ${myVipPts}</div></div><button class="pill-btn" onclick="document.getElementById('rankingStage').style.display='none';switchTab('${rankCat==='Room'?'rooms':rankCat==='Couple'||rankCat==='Clan'?'discover':'me'}')">${cta}</button>`;
-  }
+    // --- ROOM MODES RENDERER ---
+    function setRoomMode(m) {
+      roomMode = m; closeModal("roomMenuModal"); renderRoomStage();
+      toast("Mode: " + m.toUpperCase());
+    }
+    function renderRoomStage() {
+      const stage = document.getElementById("modeStage");
+      const ownerPartner = document.getElementById("chkOwnerPartner")?.checked ?? true;
+      const normPartner = document.getElementById("chkNormPartner")?.checked ?? true;
 
-  // === DRAW CANVAS ===
-  let drawing = false;
-  function openDrawWidget() { openSheet("drawSheet"); }
-  (function initCanvas(){
-    const c = document.getElementById("drawCanvas"), ctx = c.getContext("2d");
-    const pos = e => { const r = c.getBoundingClientRect(); return { x: (e.clientX-r.left)*(c.width/r.width), y: (e.clientY-r.top)*(c.height/r.height) }; };
-    c.addEventListener("pointerdown", e => { drawing = true; const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
-    c.addEventListener("pointermove", e => { if (!drawing) return; const p = pos(e); ctx.strokeStyle = document.getElementById("drawColor").value; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.lineTo(p.x, p.y); ctx.stroke(); });
-    window.addEventListener("pointerup", () => drawing = false);
-  })();
-  function clearCanvas() { const c = document.getElementById("drawCanvas"); c.getContext("2d").clearRect(0,0,c.width,c.height); }
-  function saveCanvas() { const a = document.createElement("a"); a.download = "playzee-draw.png"; a.href = document.getElementById("drawCanvas").toDataURL(); a.click(); }
+      if (roomMode === "acquaint") {
+        stage.innerHTML = `
+          <div class="heart-stage">
+            <div class="stage-pills">
+              <span class="stage-pill">Interact</span><span class="stage-pill">Select</span>
+              <span class="stage-pill">Reveal</span><span class="stage-pill">Confess</span>
+              <span class="stage-pill" style="background:#db2777;color:#fff;" onclick="toast('Couple Game Started!')">Start</span>
+            </div>
+            <div class="seats-grid-3">${[1,2,3,4,5,6].map(i=>`<div class="seat" onclick="tapSeat(${i-1})"><div class="seat-circle">${seats[i-1]||'+'}</div><div class="seat-name">Heart ${i}</div></div>`).join("")}</div>
+          </div>`;
+        return;
+      }
+      if (roomMode === "auction") {
+        stage.innerHTML = `
+          <div class="stage-pills">
+            <span class="stage-pill" onclick="toast('Bidding: Ordinary / BFF (Min 8,000)')">Bidding</span>
+            <span class="stage-pill" onclick="toast('Relationship Chests: 6k / 40k / 100k')">Relationship Advancement</span>
+          </div>
+          <div class="owner-row"><div class="seat"><div class="seat-circle owner-ring">Z</div><div class="seat-name">On Stage</div></div></div>
+          <div class="seats-grid-3" style="margin-bottom:6px;">${[1,2,3].map(i=>`<div class="seat"><div class="seat-circle vip-seat">V${i}</div><div class="seat-name">VIP ${i}</div></div>`).join("")}</div>
+          <div class="seats-grid-3">${[1,2,3,4,5,6].map(i=>`<div class="seat"><div class="seat-circle">+</div><div class="seat-name">Seat ${i}</div></div>`).join("")}</div>`;
+        return;
+      }
+      if (roomMode === "video") {
+        stage.innerHTML = `
+          <div style="background:#1e1035;color:#fff;border-radius:14px;padding:10px;text-align:center;margin-bottom:8px;">
+            <div style="font-size:11px;margin-bottom:6px;">Choose a YouTube video to watch and chat with friends in the room.</div>
+            <button class="btn-pill sm" onclick="toast('Paste YouTube link to play!')">+ Add Video</button>
+          </div>
+          <div class="seats-grid-4">${Array.from({length:12}).map((_,i)=>`<div class="seat"><div class="seat-circle" style="width:40px;height:40px;font-size:14px;">${i===0?'Z':'+'}</div><div class="seat-name">${i===0?'Owner':'S'+(i+1)}</div></div>`).join("")}</div>`;
+        return;
+      }
+      if (roomMode === "game") {
+        stage.innerHTML = `
+          <div class="menu-grid">
+            <div class="menu-tile" onclick="toast('Oh My Card 1v1/2v2/4v4')">🃏 Oh My Card</div>
+            <div class="menu-tile" onclick="toast('Jackaro 1v1/2v2/4v4')">🥤 Jackaro</div>
+            <div class="menu-tile" onclick="toast('Crazy Alpaca')">🦙 Crazy Alpaca</div>
+            <div class="menu-tile" onclick="toast('Ludo 1v1/2v2/4v4')">🎲 Ludo</div>
+          </div>`;
+        return;
+      }
 
-  // === HELPERS ===
-  function openMiniGame(name) { document.getElementById("mgTitle").textContent = name; document.getElementById("mgResult").textContent = "Tap Play"; openSheet("miniGameSheet"); }
-  function playMiniGameAction() { document.getElementById("mgResult").textContent = "Rolled: " + (Math.floor(Math.random()*6)+1); }
-  function toast(m) { const t = document.getElementById("toast"); t.textContent = m; t.style.display = "block"; clearTimeout(window._tt); window._tt = setTimeout(()=>t.style.display="none", 2600); }
-  function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-  function switchTab(n) {
-    document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
-    document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
-    document.getElementById("tab-"+n).classList.add("active");
-    document.querySelector(`.nav-btn[data-tab="${n}"]`).classList.add("active");
-    if (n === "rooms") loadRooms();
-  }
-  function openSheet(id) { closeAllSheets(); document.getElementById("sheetBackdrop").style.display = "block"; document.getElementById(id).style.display = "flex"; }
-  function closeAllSheets() { document.getElementById("sheetBackdrop").style.display = "none"; document.querySelectorAll(".sheet").forEach(s=>s.style.display="none"); }
-  function setLobbyTab(b) { b.parentElement.querySelectorAll(".main-tab").forEach(x=>x.classList.remove("active")); b.classList.add("active"); }
-  function setSubTab(b) { b.parentElement.querySelectorAll(".sub-tab").forEach(x=>x.classList.remove("active")); b.classList.add("active"); }
+      // DEFAULT NORMAL ROOM (Owner Permanent Seat + Optional Partner + 8 Seats)
+      const ownerHtml = `
+        <div class="owner-row">
+          <div class="seat"><div class="seat-circle owner-ring ${isMicOn?'talking':''}">Z</div><div class="seat-name">Z (Owner)</div></div>
+          ${ownerPartner ? `<span class="heart-line">♥</span><div class="seat" onclick="tapSeat(0)"><div class="seat-circle">${seats[0]||'+'}</div><div class="seat-name">Partner</div></div>` : ''}
+        </div>`;
+      const eightHtml = `<div class="seats-grid-4">${seats.map((s,i)=>`
+        <div class="seat" onclick="tapSeat(${i})">
+          <div class="seat-circle ${pkActive?(i%2===0?'pk-r':'pk-b'):''}">${s||'+'}</div>
+          <div class="seat-name">${normPartner && i%2===0 ? '♥ ':''}${s||'Seat '+(i+2)}</div>
+        </div>`).join("")}</div>`;
+      stage.innerHTML = ownerHtml + eightHtml;
+    }
 
-  // === AUTH & PROFILE ===
-  async function init() { renderGiftBoard(); const { data: { session } } = await sb.auth.getSession(); if (session?.user) await loadProfile(session.user.id); }
-  async function handleAuth() {
-    const email = document.getElementById("authEmail").value.trim(), password = document.getElementById("authPass").value.trim();
-    if (!email || password.length < 6) return toast("Enter valid email & 6+ char password");
-    let { data, error } = await sb.auth.signInWithPassword({ email, password });
-    if (error) { const s = await sb.auth.signUp({ email, password }); if (s.error) return toast(s.error.message); data = s.data; }
-    if (data?.user) await loadProfile(data.user.id);
-  }
-  async function loadProfile(uid) {
-    const { data } = await sb.from("users").select("*").eq("id", uid).maybeSingle();
-    if (!data) { document.getElementById("authScreen").style.display = "none"; document.getElementById("createIdScreen").style.display = "flex"; return; }
-    me = data; applyProfile();
-  }
-  async function createGameProfile() {
-    const name = document.getElementById("newDisplayName").value.trim(); if (!name) return toast("Enter Display Name");
-    const { data: { user } } = await sb.auth.getUser();
-    const pid = Math.floor(100000 + Math.random()*900000).toString();
-    const { data, error } = await sb.from("users").insert({ id: user.id, display_name: name, player_id: pid, gold_coins: 15000, vip_level: 1 }).select().single();
-    if (error) return toast(error.message);
-    me = data; applyProfile();
-  }
-  function applyProfile() {
-    document.getElementById("authScreen").style.display = "none";
-    document.getElementById("createIdScreen").style.display = "none";
-    document.querySelectorAll(".my-name").forEach(el=>el.textContent=me.display_name||"Player");
-    document.querySelectorAll(".my-pid").forEach(el=>el.textContent=me.player_id||"---");
-    document.querySelectorAll(".my-vip").forEach(el=>el.textContent=me.vip_level||0);
-    updateStatsUI(); loadRooms();
-  }
-  async function logout() { await stopVoiceRoom(); await sb.auth.signOut(); location.reload(); }
+    function tapSeat(i) {
+      if (micOrderOn) { toast("Mic Order ON — Added to Waiting List!"); addChat("MicOrder", "User joined the waiting list.", true); return; }
+      seats[i] = seats[i] ? "" : "You";
+      renderRoomStage();
+    }
+    function toggleMicOrder() {
+      micOrderOn = !micOrderOn;
+      document.getElementById("moState").textContent = micOrderOn ? "ON" : "OFF";
+      toast("Mic Order " + (micOrderOn ? "Enabled" : "Disabled"));
+    }
+    function toggleGiftSound() {
+      giftSoundOn = !giftSoundOn;
+      document.getElementById("gsTxt").textContent = giftSoundOn ? "ON" : "OFF";
+    }
+    function updatePassLock(val) {
+      roomPass = val.length === 4 ? val : "";
+      document.getElementById("rmLockIco").textContent = roomPass ? "🔒" : "";
+      toast(roomPass ? "4-Digit Password Locked!" : "Password OFF");
+    }
+    async function toggleMic() {
+      const btn = document.getElementById("micBtn");
+      if (!isMicOn) {
+        try { micStream = await navigator.mediaDevices.getUserMedia({ audio: true }); isMicOn = true; btn.classList.add("on"); toast("Mic ON"); }
+        catch { toast("Allow Mic permission in browser!"); }
+      } else {
+        if (micStream) micStream.getTracks().forEach(t => t.stop());
+        isMicOn = false; btn.classList.remove("on"); toast("Mic OFF");
+      }
+      renderRoomStage();
+    }
+    function toggleSpk() {
+      isSpkOn = !isSpkOn;
+      document.getElementById("spkBtn").classList.toggle("on", isSpkOn);
+      toast(isSpkOn ? "Speaker ON" : "Speaker Muted");
+    }
+    function addChat(user, msg, isSys) {
+      const box = document.getElementById("roomChatBox");
+      const d = document.createElement("div");
+      d.className = "chat-bubble" + (isSys ? " sys" : "");
+      d.innerHTML = `<b>${user}:</b> ${msg}`;
+      box.appendChild(d); box.scrollTop = box.scrollHeight;
+    }
+    function sendRoomMsg() {
+      const inp = document.getElementById("roomMsgInput");
+      if (!inp.value.trim()) return;
+      addChat("Z", inp.value.trim()); inp.value = "";
+      completeTask("msg");
+    }
+    function sendEmoji(e) { addChat("Z", `<span style="font-size:22px;">${e}</span>`); closeModal("emojiModal"); }
+    function completeTask(k) {
+      const b = document.getElementById("t-" + k);
+      if (b && b.textContent !== "Done") { b.textContent = "Done"; b.style.background = "#16a34a"; toast("Task Done! -1 Min timer!"); }
+    }
+    function switchVrList(t, el) {
+      document.querySelectorAll(".vr-sub span").forEach(s => s.classList.remove("act"));
+      el.classList.add("act");
+    }
+    function sendDm() {
+      const inp = document.getElementById("dmInput");
+      if (!inp.value.trim()) return;
+      if (dmCount >= 3) { toast("Non-friend limit 3/3 reached! Wait for reply."); return; }
+      dmCount++;
+      document.getElementById("dmList").innerHTML += `<div class="chat-bubble" style="margin-bottom:6px;"><b>You (${dmCount}/3):</b> ${inp.value}</div>`;
+      inp.value = "";
+    }
 
-  // === ROOMS ===
-  async function loadRooms() {
-    const { data } = await sb.from("rooms").select("*").order("created_at", { ascending: false });
-    allRooms = data || [];
-    const mine = allRooms.find(r=>r.owner_id===me?.id);
-    document.getElementById("myPersonalRoomCard").innerHTML = mine
-      ? `<div class="glass-card room-row" onclick='enterRoom(${JSON.stringify(mine).replace(/'/g,"&#39;")})'><div class="room-icon">O</div><div style="flex:1;"><div style="font-weight:900;">${escapeHtml(mine.title||"My Room")}</div><div style="font-size:11px;color:var(--accent);">ID: ${escapeHtml(mine.room_code||mine.room_id||"---")}</div></div><span class="tag-pill">Related</span></div>`
-      : `<div class="glass-card" style="text-align:center;font-size:12px;color:var(--muted);">Upar <b>+</b> dabakar apna permanent room banayein!</div>`;
-    document.getElementById("roomsList").innerHTML = allRooms.map(r=>`
-      <div class="glass-card room-row" onclick='enterRoom(${JSON.stringify(r).replace(/'/g,"&#39;")})'>
-        <div class="room-icon">R</div>
-        <div style="flex:1;"><div style="font-weight:800;font-size:14px;">${escapeHtml(r.title||"Voice Room")}</div><span class="tag-pill">${escapeHtml(r.category||"Chats")}</span><span style="font-size:11px;color:var(--muted);">ID: ${escapeHtml(r.room_code||r.room_id||"---")}</span></div>
-      </div>`).join("") || `<div class="glass-card" style="text-align:center;color:var(--muted);font-size:12px;">No rooms yet.</div>`;
-  }
-  async function createRoom() {
-    const title = document.getElementById("newRoomTitle").value.trim(), category = document.getElementById("newRoomCat").value;
-    if (!title) return toast("Enter room name");
-    const code = Math.floor(100000 + Math.random()*900000).toString();
-    const { data, error } = await sb.from("rooms").insert({ title, category, room_code: code, owner_id: me.id }).select().single();
-    if (error) return toast(error.message);
-    closeAllSheets(); document.getElementById("newRoomTitle").value = ""; loadRooms(); enterRoom(data);
-  }
-  function searchRoomById() {
-    const id = prompt("Enter Room ID:"); if (!id) return;
-    const f = allRooms.find(r=>(r.room_code||r.room_id)==id.trim());
-    if (f) enterRoom(f); else toast("Room not found");
-  }
-  function enterRoom(room) {
-    activeRoom = room; seatState = {}; dailyContrib = room.daily_contribution || 0;
-    document.getElementById("stageRoomTitle").textContent = room.title || "Voice Room";
-    document.getElementById("stageRoomCode").textContent = room.room_code || room.room_id || "---";
-    document.getElementById("stageOwnerName").textContent = isRoomOwner() ? me.display_name : "Owner";
-    document.getElementById("stageAnnouncement").textContent = room.announcement || "Hello! Welcome to PlayZee Voice Room.";
-    document.getElementById("setRoomIdDisplay").textContent = room.room_code || room.room_id || "---";
-    document.getElementById("entryChip").textContent = `${me?.display_name || "User"} entered`;
-    document.getElementById("ribbonName").textContent = room.title || "Room";
-    document.getElementById("liveRoomMessages").innerHTML = "";
-    renderAllSeats(); setRoomMode("normal");
-    document.getElementById("floatingRoomRibbon").style.display = "none";
-    document.getElementById("roomStage").style.display = "flex";
-    startVoiceRoom(room.room_code || room.room_id);
-  }
-  function minimizeRoom() { document.getElementById("roomStage").style.display = "none"; document.getElementById("floatingRoomRibbon").style.display = "flex"; }
-  function restoreMinimizedRoom() { document.getElementById("floatingRoomRibbon").style.display = "none"; document.getElementById("roomStage").style.display = "flex"; }
-  async function exitRoomCompletely(e) { if (e) e.stopPropagation(); await stopVoiceRoom(); document.getElementById("roomStage").style.display = "none"; document.getElementById("floatingRoomRibbon").style.display = "none"; closeAllSheets(); activeRoom = null; }
-  function toggleFollowRoom() { const b = document.getElementById("stageFollowBtn"); b.textContent = b.textContent === "+" ? "OK" : "+"; }
-  function appendChat(name, text) {
-    const d = document.createElement("div");
-    d.style.cssText = "background:rgba(255,255,255,0.88);border-radius:10px;padding:5px 9px;font-size:11.5px;align-self:flex-start;";
-    d.innerHTML = `<b>${escapeHtml(name)}:</b> ${escapeHtml(text)}`;
-    document.getElementById("liveRoomMessages").appendChild(d);
-    document.getElementById("roomChatArea").scrollTop = 99999;
-  }
-  function sendRoomChat() {
-    if (document.getElementById("togBanText").checked && !isRoomOwner()) return toast("Text chat is disabled");
-    const inp = document.getElementById("roomChatInput"), msg = inp.value.trim(); if (!msg) return;
-    appendChat(me?.display_name || "Me", msg);
-    if (voiceChannel) voiceChannel.send({ type: "broadcast", event: "chat", payload: { name: me?.display_name || "User", text: msg } });
-    inp.value = ""; document.getElementById("roomSendBtn").style.display = "none";
-  }
-  async function saveRoomBasics() {
-    const t = document.getElementById("setRoomTitle").value.trim(), a = document.getElementById("setRoomAnn").value.trim();
-    if (!activeRoom) return;
-    const upd = {}; if (t) upd.title = t; if (a) upd.announcement = a;
-    if (!Object.keys(upd).length) return;
-    await sb.from("rooms").update(upd).eq("room_code", activeRoom.room_code);
-    if (t) document.getElementById("stageRoomTitle").textContent = t;
-    if (a) document.getElementById("stageAnnouncement").textContent = a;
-    closeAllSheets(); toast("Settings saved!");
-  }
-  function postMoment() {
-    const txt = document.getElementById("momentInput").value.trim(); if (!txt) return;
-    const d = document.createElement("div"); d.className = "glass-card";
-    d.innerHTML = `<b>${escapeHtml(me?.display_name||"Me")}</b><div style="font-size:12px;margin-top:3px;">${escapeHtml(txt)}</div>`;
-    document.getElementById("momentsList").prepend(d); document.getElementById("momentInput").value = "";
-  }
-  async function searchFriend() {
-    const pid = document.getElementById("searchPidInput").value.trim(); if (!pid) return;
-    const { data } = await sb.from("users").select("display_name,player_id").eq("player_id", pid).maybeSingle();
-    document.getElementById("friendResult").innerHTML = data
-      ? `<div class="set-row"><span>${escapeHtml(data.display_name)} (ID: ${escapeHtml(data.player_id)})</span><button class="pill-btn" onclick="toast('Request sent!')">Add</button></div>`
-      : `<div class="glass-card" style="text-align:center;color:var(--muted);">Player not found</div>`;
-  }
-  (function makeRibbonDraggable(){
-    const r = document.getElementById("floatingRoomRibbon");
-    let dx=0, dy=0, sx=0, sy=0, drag=false;
-    r.addEventListener("pointerdown", e => { drag=true; sx=e.clientX; sy=e.clientY; const rect=r.getBoundingClientRect(); dx=rect.left; dy=rect.top; });
-    window.addEventListener("pointermove", e => { if (!drag) return; r.style.left = (dx + e.clientX - sx)+"px"; r.style.top = (dy + e.clientY - sy)+"px"; r.style.right="auto"; r.style.bottom="auto"; });
-    window.addEventListener("pointerup", () => drag=false);
-  })();
-  init();
-</script>
+    // --- GIFTS & RETURN GOLD / CHARM MATH ---
+    async function openGiftDrawer() {
+      openModal("giftModal");
+      document.getElementById("giftReceivers").innerHTML = ["Z (Owner)", "Partner", "Self"].map(n =>
+        `<span class="stage-pill" style="${selectedReceiver===n?'background:#7c3aed;color:#fff;':''}" onclick="selectedReceiver='${n}';openGiftDrawer()">${n}</span>`
+      ).join("");
+      const { data } = await sb.from("virtual_gifts").select("*").eq("is_reward_only", false).order("coin_price");
+      const list = (data && data.length) ? data : [{ name: "Apple", coin_price: 100, media_url: "", bg_mode: "none" }, { name: "Rose", coin_price: 10, media_url: "", bg_mode: "none" }];
+      document.getElementById("giftDrawerList").innerHTML = list.map(g => `
+        <div class="rate-card">
+          <div><strong>${g.name}</strong><div style="font-size:11px;color:var(--muted);">${g.coin_price} Gold</div></div>
+          <button class="btn-pill sm" onclick="sendGift('${g.name}',${g.coin_price},'${g.media_url||''}','${g.bg_mode||'none'}')">Send</button>
+        </div>`).join("");
+    }
+    function sendGift(name, price, url, bgMode) {
+      closeModal("giftModal");
+      const charm = Math.round(price * 0.20);
+      const isLucky = Math.random() < 0.01;
+      const retGold = isLucky ? Math.floor(price + Math.random() * price * 4) : Math.floor(price * (0.25 + Math.random() * 0.75));
+      dailyContribution += price;
+      document.getElementById("rmContrib").textContent = dailyContribution;
+      addChat("Z", `sent ${selectedReceiver} ${name} x1 • Received ${retGold} Gold, +${charm} Charm!`);
+      completeTask("gift");
+      if (url) {
+        const ov = document.getElementById("giftAnimOverlay");
+        const cls = bgMode === "black" ? "blend-black" : (bgMode === "white" ? "blend-white" : "");
+        ov.innerHTML = url.toLowerCase().includes(".mp4") ? `<video src="${url}" autoplay playsinline muted class="${cls}"></video>` : `<img src="${url}" class="${cls}" />`;
+        ov.style.display = "flex"; setTimeout(() => { ov.style.display = "none"; ov.innerHTML = ""; }, 4500);
+      }
+    }
+
+    // --- DRAW CANVAS ---
+    let penMode = "pen", drawing = false;
+    function openDrawWidget() { closeModal("fourDotModal"); openModal("drawModal"); }
+    const cvs = document.getElementById("drawCanvas"), ctx = cvs.getContext("2d");
+    cvs.addEventListener("touchstart", e => { drawing = true; drawMove(e); });
+    cvs.addEventListener("touchmove", e => { if (!drawing) return; e.preventDefault(); drawMove(e); });
+    cvs.addEventListener("touchend", () => { drawing = false; ctx.beginPath(); });
+    function drawMove(e) {
+      const r = cvs.getBoundingClientRect(), t = e.touches[0];
+      const x = (t.clientX - r.left) * (cvs.width / r.width), y = (t.clientY - r.top) * (cvs.height / r.height);
+      ctx.lineWidth = penMode === "eraser" ? 16 : 4;
+      ctx.lineCap = "round";
+      ctx.strokeStyle = penMode === "eraser" ? "#fff" : document.getElementById("penColor").value;
+      ctx.lineTo(x, y); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x, y);
+    }
+    function clearCanvas() { ctx.clearRect(0, 0, cvs.width, cvs.height); }
+    function saveCanvas() { toast("Drawing saved to device!"); }
+
+    function genLucky() { document.getElementById("luckyVal").textContent = Math.floor(Math.random() * 101); }
+    function startPK() { pkActive = true; document.getElementById("pkHeader").style.display = "block"; closeModal("pkModal"); renderRoomStage(); toast("PK Started!"); }
+    function stopPK() { pkActive = false; document.getElementById("pkHeader").style.display = "none"; closeModal("pkModal"); renderRoomStage(); }
+
+    // --- SUPABASE LIVE SYNC (ADMIN PANEL v4) ---
+    async function throwRedPacket() {
+      await sb.from("red_packet_notices").insert({ sender_name: "Z", amount_gold: 20000, is_room_locked: Boolean(roomPass) });
+    }
+    function openTopup(type) { openModal("topupModal"); loadTopupList(type || "coins"); }
+    async function loadTopupList(type) {
+      document.querySelectorAll(".seg-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("seg-" + type).classList.add("active");
+      const box = document.getElementById("topupContent"); box.innerHTML = "Loading...";
+      const tbl = type === "coins" ? "coin_packs" : (type === "vip" ? "vip_plans" : "red_packet_packs");
+      const { data } = await sb.from(tbl).select("*").order(type === "vip" ? "months" : "price_inr");
+      box.innerHTML = (data && data.length)
+        ? data.map(x => `<div class="rate-card"><strong>${x.name}</strong><button class="btn-pill sm" onclick="toast('Pay ₹${x.price_inr} via QR')">₹${x.price_inr}</button></div>`).join("")
+        : "<p style='font-size:12px;'>Admin panel se packs add karein.</p>";
+    }
+    async function openEventsModal() {
+      openModal("eventsModal");
+      const { data } = await sb.from("events").select("*").order("id", { ascending: false }).limit(5);
+      document.getElementById("eventsContent").innerHTML = (data && data.length)
+        ? data.map(e => `<div class="rate-card" style="flex-direction:column;align-items:flex-start;"><strong>${e.title}</strong><span style="font-size:11.5px;color:var(--muted);">${e.description_en || ''}</span></div>`).join("")
+        : "<p>No active events.</p>";
+    }
+    async function openMomentsModal() {
+      openModal("momentsModal");
+      const { data } = await sb.from("server_moments").select("*").order("created_at", { ascending: false }).limit(10);
+      document.getElementById("momentsContent").innerHTML = (data && data.length)
+        ? data.map(m => `<div class="rate-card" style="flex-direction:column;align-items:flex-start;"><strong>${m.moment_type.toUpperCase()} <span class="title-badge">${m.title_badge || 'OVERLOAD'}</span></strong><span style="font-size:12px;">${m.message}</span></div>`).join("")
+        : "<p>No moments yet.</p>";
+    }
+    function showRedStrip(n) {
+      const wrap = document.getElementById("rpStripWrap"), txt = document.getElementById("rpStripText");
+      txt.innerHTML = `🧧 <b>${n.sender_name}</b> has sent ${Number(n.amount_gold).toLocaleString()} gold red packet! ${n.is_room_locked ? "" : `<button class="rp-join" onclick="reenterRoom()">JOIN</button>`}`;
+      wrap.style.display = "flex"; txt.style.animation = "none"; void txt.offsetWidth;
+      txt.style.animation = "rpMarquee 10s linear forwards";
+      setTimeout(() => wrap.style.display = "none", 10500);
+    }
+    sb.channel("rp-notices").on("postgres_changes", { event: "INSERT", schema: "public", table: "red_packet_notices" }, p => showRedStrip(p.new)).subscribe();
+
+    async function syncLiveTheme() {
+      const { data } = await sb.from("app_settings").select("*").eq("id", 1).single();
+      if (!data) return;
+      if (data.bg_image_url) document.body.style.background = `url('${data.bg_image_url}') center/cover fixed no-repeat`;
+      else if (data.bg_gradient) document.body.style.background = data.bg_gradient;
+      if (data.accent_color) document.documentElement.style.setProperty("--primary", data.accent_color);
+      if (data.custom_css) { const s = document.createElement("style"); s.textContent = data.custom_css; document.head.appendChild(s); }
+    }
+    syncLiveTheme();
+  </script>
 </body>
 </html>
