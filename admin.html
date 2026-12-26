@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PlayZee - Super Admin Panel</title>
+  <title>PlayZee - Super Admin Panel v4 (Secured)</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -16,315 +16,444 @@
       --border: #e9d5ff;
       --success: #16a34a;
       --danger: #dc2626;
+      --gold: #d97706;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 14px; max-width: 960px; margin: 0 auto; }
+    body { background: var(--bg); color: var(--text); padding: 14px; max-width: 980px; margin: 0 auto; min-height: 100vh; }
+
+    /* LOGIN SCREEN */
+    #loginScreen {
+      display: flex; align-items: center; justify-content: center;
+      min-height: 85vh;
+    }
+    .login-card {
+      background: var(--card); border: 1.5px solid var(--border);
+      border-radius: 20px; padding: 28px 22px; width: 100%; max-width: 380px;
+      box-shadow: 0 12px 30px rgba(124, 58, 237, 0.14); text-align: center;
+    }
+    .login-card h1 { font-size: 22px; color: var(--primary-dark); margin-bottom: 6px; }
+    .login-card p { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+    .login-err {
+      background: #fee2e2; color: #b91c1c; padding: 8px 12px;
+      border-radius: 10px; font-size: 12.5px; margin-top: 10px; display: none;
+    }
+
+    /* ADMIN APP */
+    #adminApp { display: none; }
 
     header {
       background: linear-gradient(135deg, #7c3aed, #a855f7);
-      color: #fff;
-      padding: 18px 20px;
-      border-radius: 18px;
-      margin-bottom: 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      color: #fff; padding: 18px 20px; border-radius: 18px; margin-bottom: 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
       box-shadow: 0 8px 20px rgba(124, 58, 237, 0.25);
     }
-    header h1 { font-size: 20px; font-weight: 800; }
-    header span { font-size: 12px; background: rgba(255,255,255,0.22); padding: 4px 10px; border-radius: 999px; }
+    header h1 { font-size: 19px; font-weight: 800; }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .status-pill { font-size: 11px; background: rgba(255,255,255,0.22); padding: 4px 10px; border-radius: 999px; font-weight: 700; }
+    .logout-btn {
+      background: rgba(255,255,255,0.92); color: var(--primary-dark); border: none;
+      padding: 5px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 800; cursor: pointer;
+    }
 
-    .tabs {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 8px;
-      margin-bottom: 14px;
-    }
+    .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 14px; }
     .tab-btn {
-      background: var(--card);
-      border: 1.5px solid var(--border);
-      color: var(--text);
-      padding: 9px 14px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
+      background: var(--card); border: 1.5px solid var(--border); color: var(--text);
+      padding: 9px 14px; border-radius: 12px; font-size: 13px; font-weight: 700;
+      cursor: pointer; white-space: nowrap;
     }
-    .tab-btn.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
     .panel { display: none; }
     .panel.active { display: block; }
 
     .card {
-      background: var(--card);
-      border: 1.5px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 14px;
-      box-shadow: 0 4px 14px rgba(86, 48, 138, 0.06);
+      background: var(--card); border: 1.5px solid var(--border); border-radius: 16px;
+      padding: 16px; margin-bottom: 14px; box-shadow: 0 4px 14px rgba(86, 48, 138, 0.06);
     }
-    .card h2 { font-size: 16px; margin-bottom: 12px; color: var(--primary-dark); }
+    .card h2 { font-size: 15.5px; margin-bottom: 10px; color: var(--primary-dark); }
 
-    label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin: 10px 0 4px; }
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin: 10px 0 4px; text-align: left; }
     input, textarea, select {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      font-size: 14px;
-      outline: none;
-      background: #fcfaff;
+      width: 100%; padding: 10px 12px; border: 1.5px solid var(--border);
+      border-radius: 10px; font-size: 14px; outline: none; background: #fcfaff;
     }
     input:focus, textarea:focus, select:focus { border-color: var(--primary); }
 
     .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      padding: 10px 16px;
-      border-radius: 10px;
-      font-size: 13.5px;
-      font-weight: 700;
-      cursor: pointer;
-      margin-top: 12px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      background: var(--primary); color: #fff; border: none; padding: 10px 16px;
+      border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; margin-top: 12px;
     }
+    .btn.full { width: 100%; }
     .btn.green { background: var(--success); }
     .btn.red { background: var(--danger); }
-    .btn.sm { padding: 6px 12px; font-size: 12px; margin-top: 6px; }
+    .btn.gold { background: linear-gradient(135deg, #f59e0b, #d97706); }
+    .btn.sm { padding: 6px 12px; font-size: 12px; margin-top: 6px; margin-right: 6px; }
 
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
+    .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    @media (max-width: 600px) { .row, .row3 { grid-template-columns: 1fr; } }
 
     .item {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 10px;
-      background: #faf7ff;
+      border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+      margin-bottom: 10px; background: #faf7ff;
     }
-    .item img.ss {
-      max-width: 140px;
-      border-radius: 8px;
-      margin-top: 8px;
-      border: 1px solid #ddd;
-      display: block;
-    }
+    .gift-row { display: flex; gap: 12px; align-items: center; }
+    .gift-thumb { width: 52px; height: 52px; border-radius: 10px; object-fit: cover; border: 1px solid #ddd; background: #fff; }
     .badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      background: #ede9fe;
-      color: var(--primary-dark);
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: #ede9fe; color: var(--primary-dark); margin-left: 4px;
     }
     .badge.pending { background: #fef3c7; color: #b45309; }
     .badge.approved { background: #dcfce7; color: #15803d; }
+    .badge.vip { background: #fde68a; color: #92400e; }
+
+    .title-preview {
+      display: inline-block; padding: 5px 14px; border-radius: 999px;
+      background: #1e1035; margin-top: 8px; font-size: 13px; letter-spacing: 0.4px;
+    }
 
     #toast {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #2d1b4e;
-      color: #fff;
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      display: none;
-      z-index: 999;
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #2d1b4e; color: #fff; padding: 10px 18px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; display: none; z-index: 999;
     }
   </style>
 </head>
 <body>
 
-  <header>
-    <div>
-      <h1>PlayZee Super Admin</h1>
-      <div style="font-size:12px;opacity:0.9;">No-Code Live Control Panel</div>
+  <!-- ADMIN LOGIN SCREEN -->
+  <div id="loginScreen">
+    <div class="login-card">
+      <h1>PlayZee Admin Login</h1>
+      <p>Sirf authorized admin hi is panel ko khol sakta hai.</p>
+      <label>Admin Email</label>
+      <input id="loginEmail" type="email" placeholder="admin@email.com" />
+      <label>Password</label>
+      <input id="loginPass" type="password" placeholder="Enter password" />
+      <button class="btn full" onclick="adminLogin()">Login to Super Admin</button>
+      <div id="loginErr" class="login-err"></div>
     </div>
-    <span>Live Connected</span>
-  </header>
-
-  <div class="tabs">
-    <button class="tab-btn active" onclick="openTab('topup', this)">Top-Up &amp; QR</button>
-    <button class="tab-btn" onclick="openTab('theme', this)">Theme &amp; Design</button>
-    <button class="tab-btn" onclick="openTab('gifts', this)">Gift Cards</button>
-    <button class="tab-btn" onclick="openTab('events', this)">Events</button>
-    <button class="tab-btn" onclick="openTab('games', this)">Game Tables</button>
-    <button class="tab-btn" onclick="openTab('sysmsg', this)">System Message</button>
-    <button class="tab-btn" onclick="openTab('moments', this)">Server Moments</button>
   </div>
 
-  <!-- 1. TOP-UP & QR -->
-  <section id="tab-topup" class="panel active">
-    <div class="card">
-      <h2>UPI QR Code Settings</h2>
-      <label>UPI ID</label>
-      <input id="upiId" placeholder="e.g. playzee@upi" />
-      <label>QR Image URL</label>
-      <input id="qrUrl" placeholder="https://..." />
-      <button class="btn" onclick="saveQR()">Save QR Settings</button>
-    </div>
-
-    <div class="card">
-      <h2>Pending Coin Requests (Worker Approval)</h2>
-      <div id="requestsList">Loading requests...</div>
-    </div>
-  </section>
-
-  <!-- 2. THEME & DESIGN -->
-  <section id="tab-theme" class="panel">
-    <div class="card">
-      <h2>App Theme &amp; Design Switch</h2>
-      <label>Theme Name</label>
-      <input id="themeName" placeholder="lavender_glass" />
-      <label>Background Gradient CSS</label>
-      <input id="bgGradient" placeholder="linear-gradient(180deg, #b88ce8 0%, #ead8ff 24%, #fdf7ff 55%, #e4ccff 100%)" />
-      <label>Accent Color</label>
-      <input id="accentColor" type="color" value="#7c3aed" style="height:44px;padding:4px;" />
-      <button class="btn" onclick="saveTheme()">Update Live Theme</button>
-    </div>
-  </section>
-
-  <!-- 3. GIFT CARDS -->
-  <section id="tab-gifts" class="panel">
-    <div class="card">
-      <h2>Upload New Virtual Gift</h2>
-      <div class="row">
-        <div>
-          <label>Gift Name</label>
-          <input id="giftName" placeholder="e.g. Santa Car" />
-        </div>
-        <div>
-          <label>Coin Price</label>
-          <input id="giftPrice" type="number" placeholder="100" />
-        </div>
+  <!-- MAIN ADMIN PANEL -->
+  <div id="adminApp">
+    <header>
+      <div>
+        <h1>PlayZee Super Admin v4</h1>
+        <div id="adminEmailLabel" style="font-size:11.5px;opacity:0.9;">Live Rates + Secured Control</div>
       </div>
-      <label>Media URL (Image / MP4)</label>
-      <input id="giftMedia" placeholder="https://..." />
-      <label>Event ID (optional)</label>
-      <input id="giftEventId" type="number" placeholder="Leave blank for normal gift" />
-      <button class="btn" onclick="addGift()">Add Gift</button>
-    </div>
-    <div class="card">
-      <h2>All Gifts</h2>
-      <div id="giftsList">Loading...</div>
-    </div>
-  </section>
-
-  <!-- 4. EVENTS -->
-  <section id="tab-events" class="panel">
-    <div class="card">
-      <h2>Create / Manage Event</h2>
-      <label>Event Title</label>
-      <input id="evTitle" placeholder="Christmas Special Event" />
-      <div class="row">
-        <div>
-          <label>Gift Price (e.g. 100 or 300)</label>
-          <input id="evPrice" type="number" value="100" />
-        </div>
-        <div>
-          <label>Target Qty (e.g. 699)</label>
-          <input id="evQty" type="number" value="699" />
-        </div>
+      <div class="header-actions">
+        <span class="status-pill">Live Connected</span>
+        <button class="logout-btn" onclick="adminLogout()">Logout</button>
       </div>
-      <label>Reward Name (e.g. 1 Lakh Gift Card)</label>
-      <input id="evReward" placeholder="1 Lakh Gift Card" />
-      <label>Banner Image URL</label>
-      <input id="evBanner" placeholder="https://..." />
-      <button class="btn" onclick="addEvent()">Create Event</button>
-    </div>
-    <div class="card">
-      <h2>Active Events</h2>
-      <div id="eventsList">Loading...</div>
-    </div>
-  </section>
+    </header>
 
-  <!-- 5. GAME TABLES -->
-  <section id="tab-games" class="panel">
-    <div class="card">
-      <h2>Manage Game Board &amp; Voice Chat</h2>
-      <label>Game ID</label>
-      <select id="gameId">
-        <option value="ludo">Ludo</option>
-        <option value="carrom">Carrom</option>
-        <option value="pool">Pool</option>
-        <option value="spy">Who's the Spy</option>
-        <option value="hide">Hide And Seek</option>
-        <option value="card">Oh My Card</option>
-        <option value="werewolf">Space Werewolf</option>
-        <option value="draw">Guess My Drawing</option>
-        <option value="jackaro">Jackaro</option>
-      </select>
-      <label>Display Name</label>
-      <input id="gameName" placeholder="Ludo" />
-      <label>Table / Board Skin Image URL</label>
-      <input id="gameSkin" placeholder="https://..." />
-      <label>In-Game Voice Chat</label>
-      <select id="gameVoice">
-        <option value="true">Enabled</option>
-        <option value="false">Disabled</option>
-      </select>
-      <button class="btn" onclick="saveGameConfig()">Save Game Config</button>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="openTab('topup', this)">Top-Up, VIP &amp; Rates</button>
+      <button class="tab-btn" onclick="openTab('theme', this)">Theme &amp; Design</button>
+      <button class="tab-btn" onclick="openTab('gifts', this)">Gift Cards</button>
+      <button class="tab-btn" onclick="openTab('events', this)">Events</button>
+      <button class="tab-btn" onclick="openTab('titles', this)">Titles &amp; Badges</button>
+      <button class="tab-btn" onclick="openTab('moments', this)">Server Moments</button>
+      <button class="tab-btn" onclick="openTab('sysmsg', this)">System &amp; Red Packet</button>
     </div>
-    <div class="card">
-      <h2>Current Game Configs</h2>
-      <div id="gamesList">Loading...</div>
-    </div>
-  </section>
 
-  <!-- 6. SYSTEM MESSAGES -->
-  <section id="tab-sysmsg" class="panel">
-    <div class="card">
-      <h2>Send System Broadcast to ALL Users</h2>
-      <label>Title</label>
-      <input id="sysTitle" placeholder="Important Notice" />
-      <label>Message Body</label>
-      <textarea id="sysBody" rows="3" placeholder="Write message for all users..."></textarea>
-      <label>Optional Red Packet Gold Coins (0 = no packet)</label>
-      <input id="sysCoins" type="number" value="0" />
-      <button class="btn" onclick="sendSystemMsg()">Send to All Users</button>
-    </div>
-  </section>
+    <!-- 1. TOP-UP, VIP, RED PACKET RATES & QR -->
+    <section id="tab-topup" class="panel active">
+      <div class="card">
+        <h2>UPI QR Code Settings</h2>
+        <label>UPI ID</label>
+        <input id="upiId" placeholder="e.g. playzee@upi" />
+        <label>QR Image URL</label>
+        <input id="qrUrl" placeholder="https://..." />
+        <button class="btn" onclick="saveQR()">Save QR Settings</button>
+      </div>
 
-  <!-- 7. SERVER MOMENTS -->
-  <section id="tab-moments" class="panel">
-    <div class="card">
-      <h2>Post Server Moment (Global Banner)</h2>
-      <label>Moment Type</label>
-      <select id="momType">
-        <option value="popularity">Popularity #1 Winner</option>
-        <option value="vip">VIP Ranking #1 Winner</option>
-        <option value="manual">Manual Announcement</option>
-      </select>
-      <label>Message</label>
-      <textarea id="momText" rows="3" placeholder="Congratulations! ... ne kal Popularity me top kiya!"></textarea>
-      <button class="btn" onclick="postServerMoment()">Publish Server Moment</button>
-    </div>
-    <div class="card">
-      <h2>Recent Server Moments</h2>
-      <div id="momentsList">Loading...</div>
-    </div>
-  </section>
+      <!-- GOLD COIN RATE MANAGER -->
+      <div class="card">
+        <h2>Gold Coin Packs (Live Rate Control)</h2>
+        <div class="row3">
+          <input id="cpName" placeholder="Pack Name (e.g. 10k Gold)" />
+          <input id="cpCoins" type="number" placeholder="Coins (e.g. 10000)" />
+          <input id="cpPrice" type="number" placeholder="Price ₹ (e.g. 100)" />
+        </div>
+        <button class="btn sm" onclick="addCoinPack()">+ Add Gold Pack</button>
+        <div id="coinPacksBox" style="margin-top:12px;">Loading...</div>
+      </div>
+
+      <!-- VIP RATE MANAGER -->
+      <div class="card">
+        <h2>VIP Plans (Live Rate Control)</h2>
+        <div class="row3">
+          <input id="vpName" placeholder="Plan Name (e.g. 1 Month VIP)" />
+          <input id="vpMonths" type="number" placeholder="Months (e.g. 1)" />
+          <input id="vpPrice" type="number" placeholder="Price ₹ (e.g. 250)" />
+        </div>
+        <button class="btn gold sm" onclick="addVipPlan()">+ Add VIP Plan</button>
+        <div id="vipPlansBox" style="margin-top:12px;">Loading...</div>
+      </div>
+
+      <!-- RED PACKET RATE MANAGER -->
+      <div class="card">
+        <h2>Red Packet Packs (Live Rate Control)</h2>
+        <div class="row3">
+          <input id="rppName" placeholder="Pack Name (e.g. 20k Packet)" />
+          <input id="rppGold" type="number" placeholder="Gold (e.g. 20000)" />
+          <input id="rppPrice" type="number" placeholder="Price ₹ (e.g. 199)" />
+        </div>
+        <button class="btn red sm" onclick="addRedPacketPack()">+ Add Red Packet Pack</button>
+        <div id="rpPacksBox" style="margin-top:12px;">Loading...</div>
+      </div>
+
+      <div class="card">
+        <h2>Pending Requests (Coins / VIP / Red Packet)</h2>
+        <div id="requestsList">Loading requests...</div>
+      </div>
+    </section>
+
+    <!-- 2. THEME & DESIGN -->
+    <section id="tab-theme" class="panel">
+      <div class="card">
+        <h2>Complete App Theme &amp; Design Control</h2>
+        <div class="row">
+          <div>
+            <label>Theme Name</label>
+            <input id="themeName" placeholder="lavender_glass" />
+          </div>
+          <div>
+            <label>Card Style</label>
+            <select id="cardStyle">
+              <option value="glass">Glassmorphism (Transparent)</option>
+              <option value="solid">Solid Clean Cards</option>
+              <option value="neon">Neon Glow Borders</option>
+            </select>
+          </div>
+        </div>
+        <label>Background Gradient CSS</label>
+        <input id="bgGradient" placeholder="linear-gradient(180deg, #b88ce8 0%, #ead8ff 24%, #fdf7ff 55%, #e4ccff 100%)" />
+        <label>Background Wallpaper Image URL (Optional)</label>
+        <input id="bgImageUrl" placeholder="https://..." />
+        <div class="row">
+          <div>
+            <label>Accent Color</label>
+            <input id="accentColor" type="color" value="#7c3aed" style="height:44px;padding:4px;" />
+          </div>
+          <div>
+            <label>Font Family</label>
+            <select id="fontFamily">
+              <option value="Inter">Inter (Modern)</option>
+              <option value="Poppins">Poppins (Rounded)</option>
+              <option value="Playfair Display">Playfair Display (Royal)</option>
+            </select>
+          </div>
+        </div>
+        <label>Advanced Custom CSS (Optional)</label>
+        <textarea id="customCss" rows="3" placeholder=".app-shell { border-radius: 24px; }"></textarea>
+        <button class="btn" onclick="saveTheme()">Update Live Theme</button>
+      </div>
+    </section>
+
+    <!-- 3. GIFT CARDS -->
+    <section id="tab-gifts" class="panel">
+      <div class="card">
+        <h2>Upload Virtual Gift (Transparent MP4 + Thumbnail)</h2>
+        <div class="row">
+          <div>
+            <label>Gift Name</label>
+            <input id="giftName" placeholder="e.g. Santa Flying Car" />
+          </div>
+          <div>
+            <label>Coin Price</label>
+            <input id="giftPrice" type="number" placeholder="100" />
+          </div>
+        </div>
+        <label>Thumbnail Image URL</label>
+        <input id="giftThumb" placeholder="https://..." />
+        <label>Animation Media URL (MP4 / GIF / PNG)</label>
+        <input id="giftMedia" placeholder="https://..." />
+        <div class="row">
+          <div>
+            <label>Remove MP4 Background</label>
+            <select id="giftBgMode">
+              <option value="none">None (Already Transparent)</option>
+              <option value="green">Green Screen (#00FF00 / #00B140)</option>
+              <option value="black">Black Background (Screen Blend)</option>
+              <option value="white">White Background (Multiply Blend)</option>
+            </select>
+          </div>
+          <div>
+            <label>Gift Type</label>
+            <select id="giftRewardOnly">
+              <option value="false">Normal / Event Sendable Gift</option>
+              <option value="true">Reward Only (Goes to Package e.g. 1L Card)</option>
+            </select>
+          </div>
+        </div>
+        <label>Event ID (optional)</label>
+        <input id="giftEventId" type="number" placeholder="Event ID" />
+        <button class="btn" onclick="addGift()">Upload Gift</button>
+      </div>
+      <div class="card">
+        <h2>All Gifts</h2>
+        <div id="giftsList">Loading...</div>
+      </div>
+    </section>
+
+    <!-- 4. EVENTS -->
+    <section id="tab-events" class="panel">
+      <div class="card">
+        <h2>Create 1-Week Event (2 Events / Month)</h2>
+        <label>Event Title</label>
+        <input id="evTitle" placeholder="Christmas Royal Event" />
+        <label>English Explanation (Home → Event Button)</label>
+        <textarea id="evDesc" rows="3" placeholder="Send 699x of the 100-coin Christmas gift to automatically unlock the 1,00,000 Gift Card in your Package!"></textarea>
+        <div class="row">
+          <div>
+            <label>Gift Price (e.g. 100 or 300)</label>
+            <input id="evPrice" type="number" value="100" />
+          </div>
+          <div>
+            <label>Target Qty (e.g. 699)</label>
+            <input id="evQty" type="number" value="699" />
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label>Reward Name (Package item)</label>
+            <input id="evReward" placeholder="1 Lakh Gift Card" />
+          </div>
+          <div>
+            <label>Reward Gift ID (optional)</label>
+            <input id="evRewardId" type="number" placeholder="ID from Gift Cards tab" />
+          </div>
+        </div>
+        <label>Event Theme Gradient CSS</label>
+        <input id="evTheme" placeholder="linear-gradient(180deg, #991b1b, #fef2f2)" />
+        <label>Banner Image URL</label>
+        <input id="evBanner" placeholder="https://..." />
+        <button class="btn" onclick="addEvent()">Publish 7-Day Event</button>
+      </div>
+      <div class="card">
+        <h2>Active Events</h2>
+        <div id="eventsList">Loading...</div>
+      </div>
+    </section>
+
+    <!-- 5. TITLES & BADGES -->
+    <section id="tab-titles" class="panel">
+      <div class="card">
+        <h2>Create &amp; Give Custom Title (Temp / Permanent)</h2>
+        <div class="row">
+          <div>
+            <label>User ID (UUID)</label>
+            <input id="tUserId" placeholder="Paste User ID here" />
+          </div>
+          <div>
+            <label>Title Text</label>
+            <input id="tText" placeholder="e.g. RICHIE RICH or OVERLOAD" oninput="updateTitlePreview()" />
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label>Text Color</label>
+            <input id="tColor" type="color" value="#fbbf24" style="height:44px;padding:4px;" oninput="updateTitlePreview()" />
+          </div>
+          <div>
+            <label>Glow Color</label>
+            <input id="tGlow" type="color" value="#f59e0b" style="height:44px;padding:4px;" oninput="updateTitlePreview()" />
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label>Font Style</label>
+            <select id="tFont" onchange="updateTitlePreview()">
+              <option value="bold">Bold Modern</option>
+              <option value="uppercase">Royal Uppercase</option>
+              <option value="cursive">Stylish Cursive</option>
+              <option value="normal">Clean Normal</option>
+            </select>
+          </div>
+          <div>
+            <label>Duration (Days — blank = Permanent)</label>
+            <input id="tDays" type="number" placeholder="e.g. 7 or leave blank" />
+          </div>
+        </div>
+        <div class="title-preview" id="tPreview" style="color:#fbbf24;text-shadow:0 0 10px #f59e0b;font-weight:800;">RICHIE RICH</div>
+        <br>
+        <button class="btn gold" onclick="assignTitle()">Give Title to User</button>
+      </div>
+
+      <div class="card">
+        <h2>1-Click Auto Awards</h2>
+        <button class="btn gold sm" onclick="autoAwardRichieRich()">Auto Award RICHIE RICH (Top Top-Up)</button>
+        <button class="btn sm" onclick="autoAwardOverload('popularity')">Auto Award OVERLOAD (Top Popularity)</button>
+        <button class="btn sm" onclick="autoAwardOverload('vip')">Auto Award OVERLOAD (Top VIP)</button>
+      </div>
+    </section>
+
+    <!-- 6. SERVER MOMENTS -->
+    <section id="tab-moments" class="panel">
+      <div class="card">
+        <h2>Manual Server Moment</h2>
+        <label>Moment Type</label>
+        <select id="momType">
+          <option value="popularity">Popularity #1 Winner (OVERLOAD)</option>
+          <option value="vip">VIP Ranking #1 Winner (OVERLOAD)</option>
+          <option value="manual">Manual Global Announcement</option>
+        </select>
+        <label>Message</label>
+        <textarea id="momText" rows="3" placeholder="Congratulations! ... ne kal top kiya!"></textarea>
+        <button class="btn" onclick="postServerMoment()">Publish Server Moment</button>
+      </div>
+      <div class="card">
+        <h2>Recent Server Moments</h2>
+        <div id="momentsList">Loading...</div>
+      </div>
+    </section>
+
+    <!-- 7. SYSTEM MESSAGE & RED PACKET NOTICE -->
+    <section id="tab-sysmsg" class="panel">
+      <div class="card">
+        <h2>Send System Broadcast to ALL Users</h2>
+        <label>Title</label>
+        <input id="sysTitle" placeholder="Important Notice" />
+        <label>Message Body</label>
+        <textarea id="sysBody" rows="3" placeholder="Write message for all users..."></textarea>
+        <label>Optional Red Packet Gold Coins (0 = no packet)</label>
+        <input id="sysCoins" type="number" value="0" />
+        <button class="btn" onclick="sendSystemMsg()">Send to All Users</button>
+      </div>
+
+      <div class="card">
+        <h2>Test Red Packet Moving Strip Notice</h2>
+        <div class="row">
+          <div>
+            <label>Sender Name</label>
+            <input id="rpName" placeholder="e.g. Tauqir" />
+          </div>
+          <div>
+            <label>Gold Amount</label>
+            <input id="rpAmt" type="number" value="20000" />
+          </div>
+        </div>
+        <label>Room Lock Status</label>
+        <select id="rpLocked">
+          <option value="false">Unlocked (Show Join Button)</option>
+          <option value="true">Locked (Hide Join Button)</option>
+        </select>
+        <button class="btn red" onclick="sendRedPacketNotice()">Send Red Strip Notice</button>
+      </div>
+    </section>
+  </div>
 
   <div id="toast"></div>
 
   <script>
     const SUPABASE_URL = "https://ieqtuiqptyxdneshfeup.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_fyxokvvMWK0fDDBZ2CwbAg_zzlll1_R";
-    
+    const SUPABASE_ANON_KEY = "sb_publishable_fyxokvvMWK0fDDBZ2CwbAg_zzlll1_R";
+    // Sirf apna admin email yahan daalein, jaise: ["you@gmail.com"]
+    const ALLOWED_ADMIN_EMAILS = [];
 
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -335,11 +464,93 @@ const SUPABASE_ANON_KEY = "sb_publishable_fyxokvvMWK0fDDBZ2CwbAg_zzlll1_R";
       setTimeout(() => t.style.display = "none", 2600);
     }
 
+    function showLoginError(msg) {
+      const el = document.getElementById("loginErr");
+      el.textContent = msg;
+      el.style.display = "block";
+    }
+
+    function isAllowedAdmin(email) {
+      if (!ALLOWED_ADMIN_EMAILS.length) return true;
+      return ALLOWED_ADMIN_EMAILS.map(e => e.toLowerCase()).includes((email || "").toLowerCase());
+    }
+
+    async function checkSession() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (session && isAllowedAdmin(session.user.email)) {
+        openAdminUI(session.user.email);
+      } else {
+        document.getElementById("loginScreen").style.display = "flex";
+        document.getElementById("adminApp").style.display = "none";
+      }
+    }
+
+    async function adminLogin() {
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPass").value;
+      document.getElementById("loginErr").style.display = "none";
+
+      if (!email || !password) {
+        showLoginError("Email aur password dono daalein.");
+        return;
+      }
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) {
+        showLoginError("Login failed: " + error.message);
+        return;
+      }
+      if (!isAllowedAdmin(data.user.email)) {
+        await sb.auth.signOut();
+        showLoginError("Access denied: Ye admin email allowed nahi hai.");
+        return;
+      }
+      openAdminUI(data.user.email);
+    }
+
+    async function adminLogout() {
+      await sb.auth.signOut();
+      document.getElementById("adminApp").style.display = "none";
+      document.getElementById("loginScreen").style.display = "flex";
+      toast("Logged out");
+    }
+
+    function openAdminUI(email) {
+      document.getElementById("loginScreen").style.display = "none";
+      document.getElementById("adminApp").style.display = "block";
+      document.getElementById("adminEmailLabel").textContent = "Admin: " + email;
+      loadAllData();
+    }
+
+    function loadAllData() {
+      loadSettings();
+      loadCoinPacks();
+      loadVipPlans();
+      loadRedPacketPacks();
+      loadRequests();
+      loadGifts();
+      loadEvents();
+      loadMoments();
+    }
+
     function openTab(name, btn) {
       document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
       document.getElementById("tab-" + name).classList.add("active");
       btn.classList.add("active");
+    }
+
+    function updateTitlePreview() {
+      const p = document.getElementById("tPreview");
+      const txt = document.getElementById("tText").value || "RICHIE RICH";
+      const col = document.getElementById("tColor").value;
+      const glow = document.getElementById("tGlow").value;
+      const f = document.getElementById("tFont").value;
+      p.textContent = txt;
+      p.style.color = col;
+      p.style.textShadow = `0 0 10px ${glow}`;
+      p.style.fontWeight = f === "bold" || f === "uppercase" ? "800" : "500";
+      p.style.textTransform = f === "uppercase" ? "uppercase" : "none";
+      p.style.fontFamily = f === "cursive" ? "cursive" : "inherit";
     }
 
     async function loadSettings() {
@@ -349,7 +560,11 @@ const SUPABASE_ANON_KEY = "sb_publishable_fyxokvvMWK0fDDBZ2CwbAg_zzlll1_R";
       document.getElementById("qrUrl").value = data.qr_image_url || "";
       document.getElementById("themeName").value = data.theme_name || "";
       document.getElementById("bgGradient").value = data.bg_gradient || "";
+      document.getElementById("bgImageUrl").value = data.bg_image_url || "";
       document.getElementById("accentColor").value = data.accent_color || "#7c3aed";
+      document.getElementById("cardStyle").value = data.card_style || "glass";
+      document.getElementById("fontFamily").value = data.font_family || "Inter";
+      document.getElementById("customCss").value = data.custom_css || "";
     }
 
     async function saveQR() {
@@ -360,11 +575,135 @@ const SUPABASE_ANON_KEY = "sb_publishable_fyxokvvMWK0fDDBZ2CwbAg_zzlll1_R";
       toast(error ? "Error: " + error.message : "QR Settings Saved!");
     }
 
+    // --- GOLD COIN PACKS ---
+    async function loadCoinPacks() {
+      const { data } = await sb.from("coin_packs").select("*").order("price_inr");
+      const box = document.getElementById("coinPacksBox");
+      if (!data || !data.length) { box.innerHTML = "<p style='color:#6b538c;font-size:13px;'>Abhi koi Gold Pack nahi hai.</p>"; return; }
+      box.innerHTML = data.map(c => `
+        <div class="item">
+          <div class="row3">
+            <input id="cp-name-${c.id}" value="${c.name}" />
+            <input id="cp-coins-${c.id}" type="number" value="${c.coins}" />
+            <input id="cp-price-${c.id}" type="number" value="${c.price_inr}" />
+          </div>
+          <button class="btn green sm" onclick="updateCoinPack(${c.id})">Save</button>
+          <button class="btn red sm" onclick="deleteCoinPack(${c.id})">Delete</button>
+        </div>
+      `).join("");
+    }
+    async function addCoinPack() {
+      const name = document.getElementById("cpName").value.trim();
+      const coins = Number(document.getElementById("cpCoins").value);
+      const price_inr = Number(document.getElementById("cpPrice").value);
+      if (!name || !coins || !price_inr) { toast("Fill name, coins & price"); return; }
+      const { error } = await sb.from("coin_packs").insert({ name, coins, price_inr });
+      toast(error ? "Error: " + error.message : "Gold Pack Added!");
+      loadCoinPacks();
+    }
+    async function updateCoinPack(id) {
+      const { error } = await sb.from("coin_packs").update({
+        name: document.getElementById(`cp-name-${id}`).value.trim(),
+        coins: Number(document.getElementById(`cp-coins-${id}`).value),
+        price_inr: Number(document.getElementById(`cp-price-${id}`).value)
+      }).eq("id", id);
+      toast(error ? "Error: " + error.message : "Gold Pack Updated!");
+    }
+    async function deleteCoinPack(id) {
+      await sb.from("coin_packs").delete().eq("id", id);
+      toast("Deleted!");
+      loadCoinPacks();
+    }
+
+    // --- VIP PLANS ---
+    async function loadVipPlans() {
+      const { data } = await sb.from("vip_plans").select("*").order("months");
+      const box = document.getElementById("vipPlansBox");
+      if (!data || !data.length) { box.innerHTML = "<p style='color:#6b538c;font-size:13px;'>No VIP plans yet.</p>"; return; }
+      box.innerHTML = data.map(p => `
+        <div class="item">
+          <div class="row3">
+            <input id="vp-name-${p.id}" value="${p.name}" />
+            <input id="vp-months-${p.id}" type="number" value="${p.months}" />
+            <input id="vp-price-${p.id}" type="number" value="${p.price_inr}" />
+          </div>
+          <button class="btn green sm" onclick="updateVipPlan(${p.id})">Save</button>
+          <button class="btn red sm" onclick="deleteVipPlan(${p.id})">Delete</button>
+        </div>
+      `).join("");
+    }
+    async function addVipPlan() {
+      const name = document.getElementById("vpName").value.trim();
+      const months = Number(document.getElementById("vpMonths").value);
+      const price_inr = Number(document.getElementById("vpPrice").value);
+      if (!name || !months || !price_inr) { toast("Fill name, months & price"); return; }
+      const { error } = await sb.from("vip_plans").insert({ name, months, price_inr });
+      toast(error ? "Error: " + error.message : "VIP Plan Added!");
+      loadVipPlans();
+    }
+    async function updateVipPlan(id) {
+      const { error } = await sb.from("vip_plans").update({
+        name: document.getElementById(`vp-name-${id}`).value.trim(),
+        months: Number(document.getElementById(`vp-months-${id}`).value),
+        price_inr: Number(document.getElementById(`vp-price-${id}`).value)
+      }).eq("id", id);
+      toast(error ? "Error: " + error.message : "VIP Rate Updated!");
+    }
+    async function deleteVipPlan(id) {
+      await sb.from("vip_plans").delete().eq("id", id);
+      toast("Deleted!");
+      loadVipPlans();
+    }
+
+    // --- RED PACKET PACKS ---
+    async function loadRedPacketPacks() {
+      const { data } = await sb.from("red_packet_packs").select("*").order("price_inr");
+      const box = document.getElementById("rpPacksBox");
+      if (!data || !data.length) { box.innerHTML = "<p style='color:#6b538c;font-size:13px;'>Abhi koi Red Packet Pack nahi hai.</p>"; return; }
+      box.innerHTML = data.map(r => `
+        <div class="item">
+          <div class="row3">
+            <input id="rpp-name-${r.id}" value="${r.name}" />
+            <input id="rpp-gold-${r.id}" type="number" value="${r.gold_amount}" />
+            <input id="rpp-price-${r.id}" type="number" value="${r.price_inr}" />
+          </div>
+          <button class="btn green sm" onclick="updateRedPacketPack(${r.id})">Save</button>
+          <button class="btn red sm" onclick="deleteRedPacketPack(${r.id})">Delete</button>
+        </div>
+      `).join("");
+    }
+    async function addRedPacketPack() {
+      const name = document.getElementById("rppName").value.trim();
+      const gold_amount = Number(document.getElementById("rppGold").value);
+      const price_inr = Number(document.getElementById("rppPrice").value);
+      if (!name || !gold_amount || !price_inr) { toast("Fill name, gold & price"); return; }
+      const { error } = await sb.from("red_packet_packs").insert({ name, gold_amount, price_inr });
+      toast(error ? "Error: " + error.message : "Red Packet Pack Added!");
+      loadRedPacketPacks();
+    }
+    async function updateRedPacketPack(id) {
+      const { error } = await sb.from("red_packet_packs").update({
+        name: document.getElementById(`rpp-name-${id}`).value.trim(),
+        gold_amount: Number(document.getElementById(`rpp-gold-${id}`).value),
+        price_inr: Number(document.getElementById(`rpp-price-${id}`).value)
+      }).eq("id", id);
+      toast(error ? "Error: " + error.message : "Red Packet Rate Updated!");
+    }
+    async function deleteRedPacketPack(id) {
+      await sb.from("red_packet_packs").delete().eq("id", id);
+      toast("Deleted!");
+      loadRedPacketPacks();
+    }
+
     async function saveTheme() {
       const { error } = await sb.from("app_settings").update({
         theme_name: document.getElementById("themeName").value.trim(),
         bg_gradient: document.getElementById("bgGradient").value.trim(),
-        accent_color: document.getElementById("accentColor").value
+        bg_image_url: document.getElementById("bgImageUrl").value.trim(),
+        accent_color: document.getElementById("accentColor").value,
+        card_style: document.getElementById("cardStyle").value,
+        font_family: document.getElementById("fontFamily").value,
+        custom_css: document.getElementById("customCss").value
       }).eq("id", 1);
       toast(error ? "Error: " + error.message : "Live Theme Updated!");
     }
@@ -375,21 +714,34 @@ const SUPABASE_ANON_KEY = "sb_publishable_fyxokvvMWK0fDDBZ2CwbAg_zzlll1_R";
       if (!data || !data.length) { box.innerHTML = "<p style='color:#6b538c;font-size:13px;'>Abhi koi request nahi hai.</p>"; return; }
       box.innerHTML = data.map(r => `
         <div class="item">
-          <div><strong>Coins:</strong> ${r.requested_coins} | <strong>₹${r.amount_inr}</strong> <span class="badge ${r.status}">${r.status}</span></div>
+          <div>
+            <strong>${r.request_type === 'vip' ? 'VIP ('+r.vip_months+'M)' : r.requested_coins + ' Coins'}</strong>
+            | ₹${r.amount_inr}
+            <span class="badge ${r.status}">${r.status}</span>
+          </div>
           <div style="font-size:12px;color:#6b538c;margin-top:4px;">User ID: ${r.user_id}</div>
-          ${r.screenshot_url ? `<img class="ss" src="${r.screenshot_url}" alt="Payment Screenshot">` : ""}
+          ${r.screenshot_url ? `<img src="${r.screenshot_url}" style="max-width:140px;border-radius:8px;margin-top:8px;border:1px solid #ddd;display:block;">` : ""}
           ${r.status === "pending" ? `
             <div>
-              <button class="btn green sm" onclick="approveReq(${r.id})">Approve &amp; Send Coins</button>
+              <button class="btn green sm" onclick="approveReq(${r.id}, '${r.request_type}', ${r.vip_months || 0}, '${r.user_id}')">Approve</button>
               <button class="btn red sm" onclick="rejectReq(${r.id})">Reject</button>
             </div>` : ""}
         </div>
       `).join("");
     }
 
-    async function approveReq(id) {
-      const { error } = await sb.rpc("approve_coin_request", { req_id: id, worker_name: "Admin" });
-      toast(error ? "Error: " + error.message : "Coins credited!");
+    async function approveReq(id, type, months, userId) {
+      if (type === "vip") {
+        const exp = new Date();
+        exp.setMonth(exp.getMonth() + Number(months || 1));
+        await sb.from("users").update({ vip_until: exp.toISOString() }).eq("id", userId);
+        await sb.from("coin_requests").update({ status: "approved", reviewed_by: "Admin" }).eq("id", id);
+        toast("VIP Activated!");
+      } else {
+        const { error } = await sb.rpc("approve_coin_request", { req_id: id, worker_name: "Admin" });
+        if (error) { toast("Error: " + error.message); return; }
+        toast("Coins Credited!");
+      }
       loadRequests();
     }
 
@@ -403,10 +755,13 @@ const SUPABASE_ANON_KEY = "sb_publishable_fyxokvvMWK0fDDBZ2CwbAg_zzlll1_R";
       const { error } = await sb.from("virtual_gifts").insert({
         name: document.getElementById("giftName").value.trim(),
         coin_price: Number(document.getElementById("giftPrice").value),
+        thumbnail_url: document.getElementById("giftThumb").value.trim(),
         media_url: document.getElementById("giftMedia").value.trim(),
+        bg_mode: document.getElementById("giftBgMode").value,
+        is_reward_only: document.getElementById("giftRewardOnly").value === "true",
         event_id: document.getElementById("giftEventId").value ? Number(document.getElementById("giftEventId").value) : null
       });
-      toast(error ? "Error: " + error.message : "Gift added!");
+      toast(error ? "Error: " + error.message : "Gift Uploaded!");
       loadGifts();
     }
 
@@ -414,18 +769,34 @@ const SUPABASE_ANON_KEY = "sb_publishable_fyxokvvMWK0fDDBZ2CwbAg_zzlll1_R";
       const { data } = await sb.from("virtual_gifts").select("*").order("id", { ascending: false });
       const box = document.getElementById("giftsList");
       if (!data || !data.length) { box.innerHTML = "<p style='color:#6b538c;font-size:13px;'>No gifts yet.</p>"; return; }
-      box.innerHTML = data.map(g => `<div class="item"><strong>${g.name}</strong> — ${g.coin_price} coins</div>`).join("");
+      box.innerHTML = data.map(g => `
+        <div class="item gift-row">
+          <img class="gift-thumb" src="${g.thumbnail_url || g.media_url}" onerror="this.style.display='none'" />
+          <div>
+            <strong>${g.name}</strong> — ${g.coin_price} coins
+            <span class="badge">${g.bg_mode || 'none'} BG</span>
+            ${g.is_reward_only ? `<span class="badge vip">Package Reward</span>` : ""}
+            <div style="font-size:11px;color:#6b538c;">ID: ${g.id}</div>
+          </div>
+        </div>
+      `).join("");
     }
 
     async function addEvent() {
+      const end = new Date();
+      end.setDate(end.getDate() + 7);
       const { error } = await sb.from("events").insert({
         title: document.getElementById("evTitle").value.trim(),
+        description_en: document.getElementById("evDesc").value.trim(),
         gift_price: Number(document.getElementById("evPrice").value),
         target_qty: Number(document.getElementById("evQty").value),
         reward_name: document.getElementById("evReward").value.trim(),
-        banner_url: document.getElementById("evBanner").value.trim()
+        reward_gift_id: document.getElementById("evRewardId").value ? Number(document.getElementById("evRewardId").value) : null,
+        theme_bg_gradient: document.getElementById("evTheme").value.trim(),
+        banner_url: document.getElementById("evBanner").value.trim(),
+        end_date: end.toISOString()
       });
-      toast(error ? "Error: " + error.message : "Event created!");
+      toast(error ? "Error: " + error.message : "7-Day Event Published!");
       loadEvents();
     }
 
@@ -433,25 +804,78 @@ const SUPABASE_ANON_KEY = "sb_publishable_fyxokvvMWK0fDDBZ2CwbAg_zzlll1_R";
       const { data } = await sb.from("events").select("*").order("id", { ascending: false });
       const box = document.getElementById("eventsList");
       if (!data || !data.length) { box.innerHTML = "<p style='color:#6b538c;font-size:13px;'>No events yet.</p>"; return; }
-      box.innerHTML = data.map(e => `<div class="item"><strong>${e.title}</strong><br><span style="font-size:12px;">Gift: ${e.gift_price} × ${e.target_qty} → Reward: ${e.reward_name}</span></div>`).join("");
+      box.innerHTML = data.map(e => `
+        <div class="item">
+          <strong>${e.title}</strong> (ID: ${e.id})<br>
+          <span style="font-size:12px;">Gift: ${e.gift_price} × ${e.target_qty} → ${e.reward_name}</span>
+          ${e.description_en ? `<div style="font-size:12px;color:#6b538c;margin-top:4px;">${e.description_en}</div>` : ""}
+        </div>
+      `).join("");
     }
 
-    async function saveGameConfig() {
-      const { error } = await sb.from("game_configs").upsert({
-        id: document.getElementById("gameId").value,
-        display_name: document.getElementById("gameName").value.trim(),
-        table_skin_url: document.getElementById("gameSkin").value.trim(),
-        voice_chat_enabled: document.getElementById("gameVoice").value === "true"
+    async function assignTitle() {
+      const days = document.getElementById("tDays").value ? Number(document.getElementById("tDays").value) : null;
+      let exp = null;
+      if (days) { exp = new Date(); exp.setDate(exp.getDate() + days); exp = exp.toISOString(); }
+      const { error } = await sb.from("user_titles").insert({
+        user_id: document.getElementById("tUserId").value.trim(),
+        title_text: document.getElementById("tText").value.trim(),
+        text_color: document.getElementById("tColor").value,
+        glow_color: document.getElementById("tGlow").value,
+        font_style: document.getElementById("tFont").value,
+        duration_days: days,
+        expires_at: exp
       });
-      toast(error ? "Error: " + error.message : "Game config saved!");
-      loadGames();
+      toast(error ? "Error: " + error.message : "Title Assigned!");
     }
 
-    async function loadGames() {
-      const { data } = await sb.from("game_configs").select("*");
-      const box = document.getElementById("gamesList");
-      if (!data || !data.length) { box.innerHTML = "<p style='color:#6b538c;font-size:13px;'>No game configs yet.</p>"; return; }
-      box.innerHTML = data.map(g => `<div class="item"><strong>${g.display_name}</strong> (${g.id}) — Voice: ${g.voice_chat_enabled ? "ON" : "OFF"}</div>`).join("");
+    async function autoAwardRichieRich() {
+      const { data } = await sb.from("users").select("id, display_name, total_topup_inr").order("total_topup_inr", { ascending: false }).limit(1);
+      if (!data || !data.length) { toast("No users found"); return; }
+      const u = data[0];
+      await sb.from("user_titles").insert({
+        user_id: u.id, title_text: "RICHIE RICH", text_color: "#fbbf24", glow_color: "#f59e0b",
+        font_style: "uppercase", assigned_reason: "richie_rich"
+      });
+      toast(`RICHIE RICH awarded to ${u.display_name || u.id}!`);
+    }
+
+    async function autoAwardOverload(type) {
+      const col = type === "vip" ? "vip_score" : "popularity_score";
+      const { data } = await sb.from("users").select("id, display_name, avatar_url").order(col, { ascending: false }).limit(1);
+      if (!data || !data.length) { toast("No users found"); return; }
+      const u = data[0];
+      await sb.from("user_titles").insert({
+        user_id: u.id, title_text: "OVERLOAD", text_color: "#e879f9", glow_color: "#a855f7",
+        font_style: "uppercase", duration_days: 1, expires_at: new Date(Date.now() + 86400000).toISOString(),
+        assigned_reason: type + "_top1"
+      });
+      await sb.from("server_moments").insert({
+        moment_type: type,
+        winner_user_id: u.id,
+        winner_name: u.display_name || "Top Player",
+        winner_avatar: u.avatar_url || "",
+        title_badge: "OVERLOAD",
+        message: `Congratulations! ${u.display_name || "Player"} topped yesterday's ${type.toUpperCase()} ranking and earned the glowing OVERLOAD title!`
+      });
+      toast(`OVERLOAD awarded & Server Moment posted!`);
+      loadMoments();
+    }
+
+    async function postServerMoment() {
+      const { error } = await sb.from("server_moments").insert({
+        moment_type: document.getElementById("momType").value,
+        message: document.getElementById("momText").value.trim()
+      });
+      toast(error ? "Error: " + error.message : "Server Moment Published!");
+      loadMoments();
+    }
+
+    async function loadMoments() {
+      const { data } = await sb.from("server_moments").select("*").order("created_at", { ascending: false }).limit(15);
+      const box = document.getElementById("momentsList");
+      if (!data || !data.length) { box.innerHTML = "<p style='color:#6b538c;font-size:13px;'>No server moments yet.</p>"; return; }
+      box.innerHTML = data.map(m => `<div class="item"><span class="badge">${m.moment_type}</span><div style="margin-top:4px;">${m.message}</div></div>`).join("");
     }
 
     async function sendSystemMsg() {
@@ -461,31 +885,19 @@ const SUPABASE_ANON_KEY = "sb_publishable_fyxokvvMWK0fDDBZ2CwbAg_zzlll1_R";
         body: document.getElementById("sysBody").value.trim(),
         red_packet_coins: Number(document.getElementById("sysCoins").value || 0)
       });
-      toast(error ? "Error: " + error.message : "System message sent!");
+      toast(error ? "Error: " + error.message : "System Message Sent!");
     }
 
-    async function postServerMoment() {
-      const { error } = await sb.from("server_moments").insert({
-        moment_type: document.getElementById("momType").value,
-        message: document.getElementById("momText").value.trim()
+    async function sendRedPacketNotice() {
+      const { error } = await sb.from("red_packet_notices").insert({
+        sender_name: document.getElementById("rpName").value.trim() || "Player",
+        amount_gold: Number(document.getElementById("rpAmt").value || 20000),
+        is_room_locked: document.getElementById("rpLocked").value === "true"
       });
-      toast(error ? "Error: " + error.message : "Server moment published!");
-      loadMoments();
+      toast(error ? "Error: " + error.message : "Red Strip Notice Sent!");
     }
 
-    async function loadMoments() {
-      const { data } = await sb.from("server_moments").select("*").order("created_at", { ascending: false }).limit(20);
-      const box = document.getElementById("momentsList");
-      if (!data || !data.length) { box.innerHTML = "<p style='color:#6b538c;font-size:13px;'>No server moments yet.</p>"; return; }
-      box.innerHTML = data.map(m => `<div class="item"><span class="badge">${m.moment_type}</span><div style="margin-top:4px;">${m.message}</div></div>`).join("");
-    }
-
-    loadSettings();
-    loadRequests();
-    loadGifts();
-    loadEvents();
-    loadGames();
-    loadMoments();
+    checkSession();
   </script>
 </body>
 </html>
