@@ -287,26 +287,30 @@
       <div class="room-pill glass" onclick="switchTab('voice')">Game Rooms &gt;</div>
     </div>
 
-    <div class="game-card-full" style="background:linear-gradient(120deg,#d8b4fe,#a855f7);" onclick="toast('Who\'s the Spy module next!')">
-      <div><h3 style="color:#3b0764;">Who's<br>the <i>Spy</i></h3></div>
-      <div style="display:flex;align-items:center;gap:10px;"><span style="font-size:44px;">🎩</span><div class="go-circle">&gt;</div></div>
-    </div>
-    <div class="game-card-full" style="background:linear-gradient(120deg,#fbcfe8,#f472b6);" onclick="toast('Hide And Seek module next!')">
-      <div><h3 style="color:#500724;">Hide And<br><i>Seek</i></h3></div>
-      <div style="display:flex;align-items:center;gap:10px;"><span style="font-size:44px;">🚪</span><div class="go-circle">&gt;</div></div>
-    </div>
-    <div class="game-grid">
-      <div class="game-card-half" style="background:linear-gradient(135deg,#fef3c7,#fdba74);" onclick="toast('Oh My Card!')"><h4>Oh My<br>Card</h4><span class="game-emoji">🃏</span></div>
-      <div class="game-card-half" style="background:linear-gradient(135deg,#ccfbf1,#67e8f9);" onclick="toast('Space Werewolf!')"><h4>Space<br>Werewolf</h4><span class="game-emoji">🐺</span></div>
-      <div class="game-card-half" style="background:linear-gradient(135deg,#fce7f3,#f9a8d4);" onclick="toast('Guess My Drawing!')"><h4>Guess My<br>Drawing</h4><span class="game-emoji">✏️</span></div>
-      <div class="game-card-half" style="background:linear-gradient(135deg,#dbeafe,#93c5fd);" onclick="toast('Jackaro!')"><h4>Jackaro</h4><span class="game-emoji">🥤</span></div>
-      <div class="game-card-half" style="background:linear-gradient(135deg,#ede9fe,#c4b5fd);" onclick="toast('Ludo!')"><h4>Ludo</h4><span class="game-emoji">🎲</span></div>
-      <div class="game-card-half" style="background:linear-gradient(135deg,#ffedd5,#fdba74);" onclick="toast('Carrom!')"><h4>Carrom</h4><span class="game-emoji">🎯</span></div>
-    </div>
-    <div class="game-card-full" style="background:linear-gradient(120deg,#99f6e4,#38bdf8);" onclick="toast('Pool!')">
-      <div><h3 style="color:#083344;"><i>Pool</i></h3></div>
-      <div style="display:flex;align-items:center;gap:10px;"><span style="font-size:44px;">🎱</span><div class="go-circle">&gt;</div></div>
-    </div>
+    <!-- FULL WIDTH: Who's the Spy -->
+<div onclick="playGame('spy')" style="margin-bottom:10px;cursor:pointer;">
+  <img src="assets/2B7F296B-DD43-4513-95DE-E2158D6538EE.png" alt="Who's the Spy" style="width:100%;display:block;border-radius:20px;" />
+</div>
+
+<!-- FULL WIDTH: Hide And Seek -->
+<div onclick="playGame('hide')" style="margin-bottom:10px;cursor:pointer;">
+  <img src="assets/46A268E2-3E44-4BD1-8FFD-4A838471F4F4.png" alt="Hide And Seek" style="width:100%;display:block;border-radius:20px;" />
+</div>
+
+<!-- 2-COLUMN GRID -->
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+  <img src="assets/AEEE9D02-198F-4627-99E5-5272014DABEF.png" onclick="playGame('card')" alt="Oh My Card" style="width:100%;display:block;border-radius:18px;cursor:pointer;" />
+  <img src="assets/7934D7D8-3A67-4D59-8A3E-9889D259138F.png" onclick="playGame('wolf')" alt="Space Werewolf" style="width:100%;display:block;border-radius:18px;cursor:pointer;" />
+  <img src="assets/GUESS_DRAWING_FILE.png" onclick="playGame('draw')" alt="Guess My Drawing" style="width:100%;display:block;border-radius:18px;cursor:pointer;" />
+  <img src="assets/JACKARO_FILE.png" onclick="playGame('jackaro')" alt="Jackaro" style="width:100%;display:block;border-radius:18px;cursor:pointer;" />
+  <img src="assets/008ADE4F-94CF-42DA-A999-62DFAA81F878.png" onclick="playGame('ludo')" alt="Ludo" style="width:100%;display:block;border-radius:18px;cursor:pointer;" />
+  <img src="assets/CARROM_FILE.png" onclick="playGame('carrom')" alt="Carrom" style="width:100%;display:block;border-radius:18px;cursor:pointer;" />
+</div>
+
+<!-- FULL WIDTH: Pool -->
+<div onclick="playGame('pool')" style="cursor:pointer;">
+  <img src="assets/39D516B5-4809-4FC5-B2B1-611E5410134C.png" alt="Pool" style="width:100%;display:block;border-radius:20px;" />
+</div>
   </section>
 
   <!-- TAB 2: VOICE ROOM ENTRANCE -->
