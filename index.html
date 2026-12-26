@@ -235,29 +235,118 @@
         <button class="pill-btn" style="background:#fff;color:var(--text);" onclick="switchTab('rooms')">Game Rooms &rsaquo;</button>
       </div>
 
-      <div class="game-banner" style="background:linear-gradient(105deg,#d7c7ff,#8f6ed5);" onclick="openMiniGame('Who\'s the Spy')">
-        <div class="game-title">Who&rsquo;s<br>the <em>Spy</em></div>
-        <svg class="game-svg" width="108" height="72" viewBox="0 0 120 84"><path d="M22 44 C26 16, 48 10, 60 18 C72 10, 94 16, 98 44 Z" fill="#2e2249"/><ellipse cx="60" cy="45" rx="50" ry="10" fill="#1e1633"/><circle cx="42" cy="61" r="12" fill="#181226" stroke="#4c3a75" stroke-width="3"/><circle cx="78" cy="61" r="12" fill="#181226" stroke="#4c3a75" stroke-width="3"/></svg>
-        <div class="game-arrow">&rsaquo;</div>
-      </div>
-      <div class="game-banner" style="background:linear-gradient(105deg,#ffe0f0,#e29ec7);" onclick="openMiniGame('Hide And Seek')">
-        <div class="game-title">Hide And<br><em>Seek</em></div>
-        <svg class="game-svg" width="100" height="72" viewBox="0 0 110 84"><rect x="28" y="8" width="54" height="72" rx="6" fill="#6b2c5c"/><rect x="34" y="13" width="42" height="67" rx="3" fill="#ffd9a0"/><path d="M34 13 L56 22 L56 80 L34 80 Z" fill="#8b3e6e"/></svg>
-        <div class="game-arrow">&rsaquo;</div>
-      </div>
-      <div class="game-grid">
-        <div class="game-tile" style="background:linear-gradient(125deg,#fff1dc,#fde1b8);" onclick="openMiniGame('Oh My Card')"><div class="game-title">Oh My<br><em>Card</em></div><div class="game-arrow">&rsaquo;</div></div>
-        <div class="game-tile" style="background:linear-gradient(125deg,#d8f1f5,#99c6e0);" onclick="openMiniGame('Space Werewolf')"><div class="game-title">Space<br><em>Werewolf</em></div><div class="game-arrow">&rsaquo;</div></div>
-        <div class="game-tile" style="background:linear-gradient(125deg,#ffe1f2,#f5b9e3);" onclick="openDrawWidget()"><div class="game-title" style="font-size:16px;">Guess My<br><em>Drawing</em></div><div class="game-arrow">&rsaquo;</div></div>
-        <div class="game-tile" style="background:linear-gradient(125deg,#dcd7ff,#b3a4f7);" onclick="openMiniGame('Jackroo')"><div class="game-title">Jackroo</div><div class="game-arrow">&rsaquo;</div></div>
-        <div class="game-tile" style="background:linear-gradient(125deg,#e2d6ff,#c4aff9);" onclick="openMiniGame('Ludo')"><div class="game-title">Ludo</div><div class="game-arrow">&rsaquo;</div></div>
-        <div class="game-tile" style="background:linear-gradient(125deg,#ffe6cf,#f7be93);" onclick="openMiniGame('Carrom')"><div class="game-title">Carrom</div><div class="game-arrow">&rsaquo;</div></div>
-      </div>
-      <div class="game-banner" style="background:linear-gradient(105deg,#b8e4ea,#5ca3af);" onclick="openMiniGame('Pool')">
-        <div class="game-title" style="font-size:28px;"><em>Pool</em></div>
-        <svg class="game-svg" width="110" height="72" viewBox="0 0 130 80"><line x1="20" y1="74" x2="122" y2="18" stroke="#8b5e3c" stroke-width="6" stroke-linecap="round"/><circle cx="58" cy="40" r="22" fill="#18181b"/><circle cx="54" cy="32" r="9" fill="#fff"/><text x="54" y="36" text-anchor="middle" font-size="12" font-weight="900" fill="#18181b">8</text></svg>
-        <div class="game-arrow">&rsaquo;</div>
-      </div>
+      <style>
+  .pz-games-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 4px 0 18px;
+  }
+  .pz-game-card {
+    position: relative;
+    border-radius: 22px;
+    overflow: hidden;
+    border: 2px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 10px 22px rgba(86, 48, 138, 0.18), inset 0 2px 6px rgba(255,255,255,0.9);
+    cursor: pointer;
+    transition: transform 0.16s ease;
+    aspect-ratio: 16 / 9;
+    background: #e9d5ff;
+  }
+  .pz-game-card.wide {
+    grid-column: span 2;
+    aspect-ratio: 16 / 6.2;
+  }
+  .pz-game-card:active {
+    transform: scale(0.97);
+  }
+  .pz-game-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .pz-game-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(255,255,255,0.34) 0%, rgba(255,255,255,0.04) 40%, rgba(255,255,255,0) 100%);
+    pointer-events: none;
+  }
+  .pz-game-arrow {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.92);
+    color: #3a235e;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 800;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18);
+    z-index: 2;
+  }
+</style>
+
+<div class="pz-games-grid">
+  <!-- Who's the Spy -->
+  <div class="pz-game-card wide" onclick="openGame(&quot;Who's the Spy&quot;)">
+    <img src="44F48221-9E2A-4A64-B014-F7E8AD1C1960.jpeg" alt="Who's the Spy">
+    <div class="pz-game-arrow">&rsaquo;</div>
+  </div>
+
+  <!-- Hide And Seek -->
+  <div class="pz-game-card wide" onclick="openGame('Hide And Seek')">
+    <img src="FBABD286-855D-43DC-891F-273307CB2607.jpeg" alt="Hide And Seek">
+    <div class="pz-game-arrow">&rsaquo;</div>
+  </div>
+
+  <!-- Oh My Card -->
+  <div class="pz-game-card" onclick="openGame('Oh My Card')">
+    <img src="32D1299E-C262-4C8E-8CE6-9BE4B0175049.jpeg" alt="Oh My Card">
+    <div class="pz-game-arrow">&rsaquo;</div>
+  </div>
+
+  <!-- Space Werewolf -->
+  <div class="pz-game-card" onclick="openGame('Space Werewolf')">
+    <img src="5BFFAC74-E0E5-4B5E-9F1C-6CF6542D4BA0.jpeg" alt="Space Werewolf">
+    <div class="pz-game-arrow">&rsaquo;</div>
+  </div>
+
+  <!-- Guess My Drawing -->
+  <div class="pz-game-card" onclick="openGame('Guess My Drawing')">
+    <img src="C8DA9875-506C-4B37-86FF-FBDF7D6F0608.jpeg" alt="Guess My Drawing">
+    <div class="pz-game-arrow">&rsaquo;</div>
+  </div>
+
+  <!-- Jackroo -->
+  <div class="pz-game-card" onclick="openGame('Jackroo')">
+    <img src="713AA9C8-C0B9-43B6-920D-290AE1CC68C4.jpeg" alt="Jackroo">
+    <div class="pz-game-arrow">&rsaquo;</div>
+  </div>
+
+  <!-- Ludo -->
+  <div class="pz-game-card" onclick="openGame('Ludo')">
+    <img src="6159504B-52B1-431F-A4F6-9F1188175208.jpeg" alt="Ludo">
+    <div class="pz-game-arrow">&rsaquo;</div>
+  </div>
+
+  <!-- Carrom -->
+  <div class="pz-game-card" onclick="openGame('Carrom')">
+    <img src="E364CFE1-7378-4F5A-B78A-BCE46AB1C2AA.jpeg" alt="Carrom">
+    <div class="pz-game-arrow">&rsaquo;</div>
+  </div>
+
+  <!-- Pool -->
+  <div class="pz-game-card wide" onclick="openGame('Pool')">
+    <img src="B0D1671A-CCBB-4B97-B29E-B07D933B238C.jpeg" alt="Pool">
+    <div class="pz-game-arrow">&rsaquo;</div>
+  </div>
+</div>
     </div>
   </div>
 
