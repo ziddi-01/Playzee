@@ -108,13 +108,21 @@
     .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .section-head h2 { font-family: 'Playfair Display', serif; font-size: 28px; }
     .room-pill { padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; cursor: pointer; }
-    .game-card-full { border-radius: 22px; padding: 18px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; border: 1.5px solid rgba(255,255,255,0.85); box-shadow: 0 8px 20px rgba(91,33,182,0.12); }
-    .game-card-full h3 { font-family: 'Playfair Display', serif; font-size: 22px; line-height: 1.1; }
-    .game-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
-    .game-card-half { border-radius: 20px; padding: 14px; min-height: 86px; display: flex; flex-direction: column; justify-content: center; cursor: pointer; border: 1.5px solid rgba(255,255,255,0.85); position: relative; }
-    .game-card-half h4 { font-family: 'Playfair Display', serif; font-size: 16.5px; line-height: 1.15; z-index: 2; }
-    .game-emoji { position: absolute; right: 10px; bottom: 8px; font-size: 32px; }
-    .go-circle { width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,0.88); display: flex; align-items: center; justify-content: center; font-weight: 900; }
+
+    /* GAME BANNERS GRID */
+    .banner-stack { display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
+    .banner-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .banner-tile {
+      width: 100%; display: block; border-radius: 18px; cursor: pointer;
+      border: 1.5px solid rgba(255,255,255,0.88); box-shadow: 0 8px 20px rgba(91,33,182,0.12);
+      object-fit: cover; background: rgba(255,255,255,0.45);
+    }
+    .mini-game-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+    .mini-game-btn {
+      border-radius: 16px; padding: 12px; font-weight: 800; font-size: 13px;
+      color: var(--text); cursor: pointer; text-align: left;
+      display: flex; justify-content: space-between; align-items: center;
+    }
 
     /* TAB 2: VOICE ROOM ENTRANCE */
     .vr-tabs { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
@@ -211,10 +219,43 @@
 
     /* ROOM BOTTOM BAR */
     .room-bottom { display: flex; align-items: center; gap: 5px; padding-top: 8px; }
-    .rb-btn { height: 36px; min-width: 36px; padding: 0 8px; border-radius: 999px; border: none; font-weight: 800; font-size: 11px; cursor: pointer; background: rgba(255,255,255,0.92); color: var(--text); display: flex; align-items: center; justify-content: center; }
+    .rb-btn { height: 36px; min-width: 36px; padding: 0 8px; border-radius: 999px; border: none; font-weight: 800; font-size: 11px; cursor: pointer; background: rgba(34, 15, 56, 0.78); color: #fff; display: flex; align-items: center; justify-content: center; }
     .rb-btn.on { background: #22c55e; color: #fff; }
     .rb-btn.gft { background: linear-gradient(135deg,#ec4899,#8b5cf6); color: #fff; }
     .room-input { flex: 1; height: 36px; border-radius: 999px; border: none; padding: 0 12px; background: rgba(255,255,255,0.95); font-size: 12.5px; outline: none; min-width: 60px; }
+
+    /* EMOTE PICKER GRID */
+    .emote-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .emote-tile {
+      background: #fff; border: 1.5px solid #e9d5ff; border-radius: 14px;
+      padding: 8px 6px; text-align: center; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      font-size: 10.5px; font-weight: 800; color: var(--text);
+    }
+    .emote-tile img { width: 46px; height: 46px; object-fit: contain; }
+
+    /* PLAYABLE GAMES OVERLAY */
+    #gameOverlay {
+      position: fixed; inset: 0; z-index: 2100; max-width: 480px; margin: 0 auto;
+      background: #0d1322; color: #f8fafc; display: none; flex-direction: column; padding: 12px;
+      overflow-y: auto;
+    }
+    #gameOverlay.open { display: flex; }
+    .game-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .game-card-surface { background: #161f35; border: 1px solid rgba(255,255,255,0.14); border-radius: 18px; padding: 12px; }
+    .pool-balls-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; border: 1px solid rgba(255,255,255,0.6); }
+    .pool-balls-dot.stripe { background: linear-gradient(90deg, #fff 25%, #f59e0b 25%, #f59e0b 75%, #fff 75%); }
+    .chess-board { display: grid; grid-template-columns: repeat(8, 1fr); border-radius: 10px; overflow: hidden; border: 2px solid #cbd5e1; }
+    .chess-sq { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: 22px; cursor: pointer; user-select: none; }
+    .chess-sq.light { background: #f3e8ff; color: #1e1b4b; }
+    .chess-sq.dark { background: #6d28d9; color: #fff; }
+    .chess-sq.sel { outline: 3px solid #facc15; z-index: 2; }
+    .dnb-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .dnb-cell { background: #1f2b48; border: 1px solid rgba(255,255,255,0.15); border-radius: 12px; padding: 16px 8px; text-align: center; font-weight: 900; cursor: pointer; }
+    .ludo-track { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+    .ludo-slot { padding: 12px 6px; border-radius: 10px; background: #1f2b48; text-align: center; font-size: 12px; font-weight: 800; }
+    .carrom-board { position: relative; width: 100%; aspect-ratio: 1; background: #d9b382; border: 8px solid #5c3317; border-radius: 16px; display: grid; place-items: center; }
+    .carrom-coin { width: 22px; height: 22px; border-radius: 50%; position: absolute; cursor: pointer; }
 
     /* MODALS & LISTS */
     .modal-bg { position: fixed; inset: 0; background: rgba(30,16,53,0.54); z-index: 1600; display: none; align-items: flex-end; justify-content: center; }
@@ -287,30 +328,26 @@
       <div class="room-pill glass" onclick="switchTab('voice')">Game Rooms &gt;</div>
     </div>
 
-    <!-- FULL WIDTH: Who's the Spy -->
-<div onclick="playGame('spy')" style="margin-bottom:10px;cursor:pointer;">
-  <img src="assets/37FECBEA-1E06-41FD-A56C-878444C5429E.jpeg" alt="Who's the Spy" style="width:100%;display:block;border-radius:18px;pointer-events:none;" />
-</div>
+    <!-- FINALIZED 4 BANNERS (assets/) -->
+    <div class="banner-stack">
+      <img class="banner-tile" src="assets/1AA6AC6B-7AE0-420F-8676-C3F748AFC6EE.png" onclick="playGame('dot_boxes')" alt="Dot and Boxes" />
+      <img class="banner-tile" src="assets/EC291F35-C7E4-4EF9-B1A4-443BC6379FBA.png" onclick="playGame('bankroll')" alt="Bankroll" />
+    </div>
 
-<!-- FULL WIDTH: Hide And Seek -->
-<div onclick="playGame('hide')" style="margin-bottom:10px;cursor:pointer;">
-  <img src="assets/4F8DA5EB-395F-4242-A3CB-A73E0DC718C8.jpeg" alt="Hide And Seek" style="width:100%;display:block;border-radius:18px;pointer-events:none;" />
-</div>
+    <div class="banner-grid-2">
+      <img class="banner-tile" src="assets/35E23C1C-65F0-4080-849C-3F1867A978BE.png" onclick="playGame('chess')" alt="Chess" />
+      <img class="banner-tile" src="assets/820FEBA1-2D85-46E0-ADAE-6BA85E28D4ED.png" onclick="playGame('bowling')" alt="Bowling" />
+    </div>
 
-<!-- 2-COLUMN GRID -->
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
-  <img src="assets/FA9685F7-DF3B-4C24-A233-A092A07643B0.jpeg" onclick="playGame('card')" alt="Oh My Card" style="width:100%;display:block;border-radius:16px;cursor:pointer;" />
-  <img src="assets/AEEE9D02-198F-4627-99E5-5272014DABEF.jpeg" onclick="playGame('wolf')" alt="Space Werewolf" style="width:100%;display:block;border-radius:16px;cursor:pointer;" />
-  <img src="assets/7934D7D8-3A67-4D59-8A3E-9889D259138F.jpeg" onclick="playGame('draw')" alt="Guess My Drawing" style="width:100%;display:block;border-radius:16px;cursor:pointer;" />
-  <img src="assets/39D516B5-4809-4FC5-B2B1-611E5410134C.jpeg" onclick="playGame('jackaro')" alt="Jackaro" style="width:100%;display:block;border-radius:16px;cursor:pointer;" />
-  <img src="assets/008ADE4F-94CF-42DA-A999-62DFAA81F878.jpeg" onclick="playGame('ludo')" alt="Ludo" style="width:100%;display:block;border-radius:16px;cursor:pointer;" />
-  <img src="assets/2B7F296B-DD43-4513-95DE-E2158D6538EE.jpeg" onclick="playGame('carrom')" alt="Carrom" style="width:100%;display:block;border-radius:16px;cursor:pointer;" />
-</div>
-
-<!-- FULL WIDTH: Pool -->
-<div onclick="playGame('pool')" style="cursor:pointer;">
-  <img src="assets/46A268E2-3E44-4BD1-8FFD-4A838471F4F4.jpeg" alt="Pool" style="width:100%;display:block;border-radius:18px;pointer-events:none;" />
-</div>
+    <!-- ALL 9 PLAYABLE GAMES LAUNCHERS -->
+    <div class="mini-game-grid">
+      <button class="mini-game-btn glass" onclick="playGame('pool')"><span>🎱 8-Ball Pool</span><span>▶</span></button>
+      <button class="mini-game-btn glass" onclick="playGame('ludo')"><span>🎲 Ludo</span><span>▶</span></button>
+      <button class="mini-game-btn glass" onclick="playGame('carrom')"><span>🪙 Carrom</span><span>▶</span></button>
+      <button class="mini-game-btn glass" onclick="playGame('spy')"><span>🕵️ Who's the Spy</span><span>▶</span></button>
+      <button class="mini-game-btn glass" onclick="playGame('hide')"><span>🙈 Hide &amp; Seek</span><span>▶</span></button>
+      <button class="mini-game-btn glass" onclick="playGame('chess')"><span>♟️ Chess</span><span>▶</span></button>
+    </div>
   </section>
 
   <!-- TAB 2: VOICE ROOM ENTRANCE -->
@@ -398,7 +435,7 @@
     <div class="me-list-item glass" onclick="openMomentsModal()"><div class="me-list-left"><span>🖼️</span>Moments</div><span>&gt;</span></div>
     <div class="me-list-item glass" onclick="openModal('rankingModal')"><div class="me-list-left"><span>🏆</span>Stats</div><span>&gt;</span></div>
     <div class="me-list-item glass" onclick="toast('No new visitors')"><div class="me-list-left"><span>👁️</span>Visitors</div><span>&gt;</span></div>
-    <div class="me-list-item glass" onclick="toast('Invite link copied!')"><div class="me-list-left"><span>👤</span>Invite Friends</div><span>&gt;</span></div>
+    <div class="me-list-item glass" onclick="openModal('friendModal')"><div class="me-list-left"><span>👤</span>Invite Friends</div><span>&gt;</span></div>
     <div class="me-list-item glass" onclick="toast('Badges synced!')"><div class="me-list-left"><span>🏅</span>Badge</div><span>&gt;</span></div>
     <div class="me-list-item glass" onclick="toast('Daily Contribution: ' + dailyContribution)"><div class="me-list-left"><span>📝</span>Contributions</div><span>&gt;</span></div>
     <div class="me-list-item glass" onclick="toast('Language: English')"><div class="me-list-left"><span>🌐</span>Language</div><span style="font-size:12px;color:var(--muted);">English &gt;</span></div>
@@ -456,16 +493,48 @@
     <!-- CHAT AREA -->
     <div class="room-chat-box" id="roomChatBox"></div>
 
-    <!-- BOTTOM CONTROLS -->
+    <!-- BOTTOM CONTROLS (WHITE SVG MIC / SPEAKER / WINKING EMOTE) -->
     <div class="room-bottom">
-      <button id="micBtn" class="rb-btn" onclick="toggleMic()" title="Mic">🎙️</button>
-      <button id="spkBtn" class="rb-btn on" onclick="toggleSpk()" title="Speaker">🔊</button>
+      <button id="micBtn" class="rb-btn" onclick="toggleMic()" title="Mic" aria-label="Mic">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2">
+          <rect x="9" y="2" width="6" height="12" rx="3" />
+          <path d="M5 10a7 7 0 0 0 14 0M12 19v3" />
+        </svg>
+      </button>
+      <button id="spkBtn" class="rb-btn on" onclick="toggleSpk()" title="Speaker" aria-label="Speaker">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+          <path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14" />
+        </svg>
+      </button>
       <input id="roomMsgInput" class="room-input" placeholder="Type...." onkeypress="if(event.key==='Enter')sendRoomMsg()" />
-      <button class="rb-btn" onclick="openModal('emojiModal')" title="Animated Emojis">😄</button>
+      <button class="rb-btn" onclick="openEmojiModal()" title="Animated Emotes" aria-label="Animated Emotes">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2">
+          <circle cx="12" cy="12" r="9.5" />
+          <circle cx="9" cy="10" r="1.2" fill="#fff" />
+          <path d="M14 10l2.4-1.4L14 7.2" />
+          <path d="M8.5 14.5c1 1.6 2.2 2.2 3.5 2.2s2.5-.6 3.5-2.2" />
+        </svg>
+      </button>
       <button class="rb-btn gft" onclick="openGiftDrawer()" title="Gifts">🎁</button>
       <button class="rb-btn" onclick="openModal('dailyTaskModal')" title="Daily Tasks">📦</button>
       <button class="rb-btn" onclick="openModal('fourDotModal')" title="Entertainment & Tools">⊞</button>
     </div>
+  </div>
+
+  <!-- PLAYABLE 9 GAMES OVERLAY -->
+  <div id="gameOverlay">
+    <div class="game-top">
+      <div>
+        <strong id="gameTitle" style="font-size:17px;">8-Ball Pool</strong>
+        <div id="gameSub" style="font-size:11px;color:#99f6e4;">Turn Timer: 10s</div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn-pill sm" onclick="openModal('friendModal')">Invite</button>
+        <button class="close-btn" onclick="closeGameOverlay()">×</button>
+      </div>
+    </div>
+    <div id="gameBody" class="game-card-surface"></div>
   </div>
 
   <!-- THREE-DOT ROOM MENU -->
@@ -480,7 +549,7 @@
         <div class="menu-tile" onclick="setRoomMode('game')"><span class="ico">🎮</span>Game Mode</div>
       </div>
       <div class="menu-grid">
-        <div class="menu-tile" onclick="toast('Friend list opened to share!');closeModal('roomMenuModal')"><span class="ico">📤</span>Share</div>
+        <div class="menu-tile" onclick="closeModal('roomMenuModal');openModal('friendModal')"><span class="ico">📤</span>Share</div>
         <div class="menu-tile" onclick="toggleGiftSound()"><span class="ico">🔔</span>Gift Sound: <span id="gsTxt">ON</span></div>
         <div class="menu-tile" onclick="toast('Report submitted!');closeModal('roomMenuModal')"><span class="ico">🚩</span>Report</div>
         <div class="menu-tile" onclick="toast('Owner Exclusive: Recommendation Card!')"><span class="ico">🌟</span>Rec Card</div>
@@ -540,17 +609,17 @@
     </div>
   </div>
 
-  <!-- GIFT DRAWER (RECEIVER STRIP + RETURN GOLD + CHARM) -->
+  <!-- GIFT DRAWER -->
   <div id="giftModal" class="modal-bg" onclick="if(event.target===this)closeModal('giftModal')">
     <div class="modal-box">
       <div class="modal-head"><h3>Send Gift (20% Charm • 25%–5x Gold)</h3><button class="close-btn" onclick="closeModal('giftModal')">×</button></div>
-      <div style="font-size:11.5px;font-weight:800;margin-bottom:6px;">Select Receiver (Owner / Seated / Self):</div>
+      <div style="font-size:11.5px;font-weight:800;margin-bottom:6px;">Select Receiver (Owner / Partner / Seated / Self):</div>
       <div id="giftReceivers" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:8px;"></div>
       <div id="giftDrawerList"></div>
     </div>
   </div>
 
-  <!-- DAILY TASKS (6 NORMAL + 2 VIP BOXES) -->
+  <!-- DAILY TASKS -->
   <div id="dailyTaskModal" class="modal-bg" onclick="if(event.target===this)closeModal('dailyTaskModal')">
     <div class="modal-box">
       <div class="modal-head"><h3>Daily Tasks</h3><button class="close-btn" onclick="closeModal('dailyTaskModal')">×</button></div>
@@ -580,7 +649,7 @@
     </div>
   </div>
 
-  <!-- BIG WINNER -->
+  <!-- BIG WINNER / BINGO / LUCKY / LOTTERY / PK / SFX / SCOREBOARD / RECORDS -->
   <div id="bigWinnerModal" class="modal-bg" onclick="if(event.target===this)closeModal('bigWinnerModal')">
     <div class="modal-box">
       <div class="modal-head"><h3>Big Winner (3–8 Players)</h3><button class="close-btn" onclick="closeModal('bigWinnerModal')">×</button></div>
@@ -597,8 +666,6 @@
       </div>
     </div>
   </div>
-
-  <!-- BINGO -->
   <div id="bingoModal" class="modal-bg" onclick="if(event.target===this)closeModal('bingoModal')">
     <div class="modal-box">
       <div class="modal-head"><h3>Bingo (Max 4 Cards)</h3><button class="close-btn" onclick="closeModal('bingoModal')">×</button></div>
@@ -611,8 +678,6 @@
       <button class="btn-pill red sm" onclick="closeModal('bingoModal')">Switch OFF</button>
     </div>
   </div>
-
-  <!-- LUCKY NUMBER -->
   <div id="luckyModal" class="modal-bg" onclick="if(event.target===this)closeModal('luckyModal')">
     <div class="modal-box" style="text-align:center;">
       <div class="modal-head"><h3>Lucky Number (0–100)</h3><button class="close-btn" onclick="closeModal('luckyModal')">×</button></div>
@@ -621,8 +686,6 @@
       <button class="btn-pill" onclick="genLucky()">Tap for Lucky Number</button>
     </div>
   </div>
-
-  <!-- LOTTERY / PK / SFX / SCOREBOARD / RECORDS / EMOJIS -->
   <div id="lotteryModal" class="modal-bg" onclick="if(event.target===this)closeModal('lotteryModal')">
     <div class="modal-box">
       <div class="modal-head"><h3>Room Lottery</h3><button class="close-btn" onclick="closeModal('lotteryModal')">×</button></div>
@@ -670,18 +733,16 @@
       <p style="font-size:12px;color:var(--muted);">Operator-wise history with date &amp; time will appear here.</p>
     </div>
   </div>
+
+  <!-- EMOTE PICKER (15 WEBP FILES FROM assets/emotes/) -->
   <div id="emojiModal" class="modal-bg" onclick="if(event.target===this)closeModal('emojiModal')">
     <div class="modal-box">
-      <div class="modal-head"><h3>Animated Gaming Emojis</h3><button class="close-btn" onclick="closeModal('emojiModal')">×</button></div>
-      <div class="menu-grid">
-        <div class="menu-tile" onclick="sendEmoji('😂🔥')">😂🔥</div><div class="menu-tile" onclick="sendEmoji('💖✨')">💖✨</div>
-        <div class="menu-tile" onclick="sendEmoji('🎉👑')">🎉👑</div><div class="menu-tile" onclick="sendEmoji('😎💎')">😎💎</div>
-        <div class="menu-tile" onclick="sendEmoji('🥳🎵')">🥳🎵</div><div class="menu-tile" onclick="sendEmoji('😍🌹')">😍🌹</div>
-      </div>
+      <div class="modal-head"><h3>PlayZee Emotes</h3><button class="close-btn" onclick="closeModal('emojiModal')">×</button></div>
+      <div class="emote-grid" id="emoteGrid"></div>
     </div>
   </div>
 
-  <!-- TOP-UP / EVENTS / PROFILE / CLAN / CHURCH / SHOP / RANKING -->
+  <!-- TOP-UP / EVENTS / PROFILE / CLAN / CHURCH / SHOP / RANKING / ADDED FRIENDS -->
   <div id="topupModal" class="modal-bg" onclick="if(event.target===this)closeModal('topupModal')">
     <div class="modal-box">
       <div class="modal-head"><h3>Top-Up Store</h3><button class="close-btn" onclick="closeModal('topupModal')">×</button></div>
@@ -715,7 +776,7 @@
     <div class="modal-box">
       <div class="modal-head"><h3>Clan System (Level 1–11)</h3><button class="close-btn" onclick="closeModal('clanModal')">×</button></div>
       <p style="font-size:11.5px;color:var(--muted);margin-bottom:8px;">10 Gold Gift = +1 Activeness • 50 Gold Donate = +1 • Cheer = +50 • Daily Funds deducted at 02:00 AM</p>
-      <input class="m-input" placeholder="Clan Name & Tag" />
+      <input class="m-input" placeholder="Clan Name &amp; Tag" />
       <button class="btn-pill" onclick="toast('Clan created!');closeModal('clanModal')">Create Clan (12,000 Gold)</button>
     </div>
   </div>
@@ -746,9 +807,12 @@
   </div>
   <div id="friendModal" class="modal-bg" onclick="if(event.target===this)closeModal('friendModal')">
     <div class="modal-box">
-      <div class="modal-head"><h3>Find Friend by ID</h3><button class="close-btn" onclick="closeModal('friendModal')">×</button></div>
-      <input class="m-input" placeholder="Enter Player ID (e.g. 488682)" />
-      <button class="btn-pill" onclick="toast('Friend request sent!');closeModal('friendModal')">Search &amp; Add</button>
+      <div class="modal-head"><h3>Invite Added Friends</h3><button class="close-btn" onclick="closeModal('friendModal')">×</button></div>
+      <div id="addedFriendsList"></div>
+      <div class="set-row" style="margin-top:10px;">
+        <span>Allow Friends to Spectate</span>
+        <input type="checkbox" checked />
+      </div>
     </div>
   </div>
   <div id="toast"></div>
@@ -758,10 +822,35 @@
     const SUPABASE_ANON_KEY = "sb_publishable_fyxokvvMWK0fDDBZ2CwbAg_zzlll1_R";
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+    const EMOTE_FILES = {
+      angry: "assets/emotes/Angry.webp",
+      cheer_up: "assets/emotes/Cheer_Up.webp",
+      confused: "assets/emotes/Confused.webp",
+      dj: "assets/emotes/DJ.webp",
+      facepalm: "assets/emotes/Facepalm.webp",
+      farewell: "assets/emotes/Farewell.webp",
+      give_you_my_love: "assets/emotes/Give_You_My_Love.webp",
+      im_wrong: "assets/emotes/Im_Wrong.webp",
+      shocked: "assets/emotes/Shocked.webp",
+      smirk: "assets/emotes/Smirk.webp",
+      sob: "assets/emotes/Sob.webp",
+      tears_of_joy: "assets/emotes/Tears_of_Joy.webp",
+      thanks: "assets/emotes/Thanks.webp",
+      tongue: "assets/emotes/Tongue.webp",
+      kiss: "assets/emotes/llama_blowing_kiss.webp"
+    };
+
+    const ADDED_FRIENDS = [
+      { id: "10482", name: "Neha", status: "Online" },
+      { id: "10921", name: "Snazzy", status: "In Game" },
+      { id: "11204", name: "Zade", status: "Online" }
+    ];
+
     let roomMode = "normal";
     let isMicOn = false, isSpkOn = true, micStream = null, micOrderOn = false;
     let giftSoundOn = true, roomPass = "", dailyContribution = 0, goldBal = 154;
     let dmCount = 0, pkActive = false, selectedReceiver = "Z (Owner)";
+    let partnerSeat = "";
     const seats = ["", "", "", "", "", "", "", ""];
 
     function toast(m) { const t = document.getElementById("toast"); t.textContent = m; t.style.display = "block"; setTimeout(() => t.style.display = "none", 2200); }
@@ -773,6 +862,37 @@
       document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
       document.getElementById("tab-" + tab).classList.add("active");
       document.querySelector(`.nav-item[data-tab="${tab}"]`).classList.add("active");
+    }
+
+    // Populate Added Friends list
+    const friendsBox = document.getElementById("addedFriendsList");
+    ADDED_FRIENDS.forEach(f => {
+      const row = document.createElement("div");
+      row.className = "rate-card";
+      row.innerHTML = `<div><strong>${f.name}</strong><div style="font-size:11px;color:var(--muted);">ID ${f.id} · ${f.status}</div></div>`;
+      const btn = document.createElement("button");
+      btn.className = "btn-pill sm";
+      btn.textContent = "Invite";
+      btn.onclick = () => { btn.textContent = "Invited ✓"; toast(`Invited ${f.name}`); };
+      row.appendChild(btn);
+      friendsBox.appendChild(row);
+    });
+
+    // Populate 15 WebP Emotes grid
+    function openEmojiModal() {
+      const grid = document.getElementById("emoteGrid");
+      grid.innerHTML = Object.entries(EMOTE_FILES).map(([key, path]) => `
+        <div class="emote-tile" onclick="sendEmote('${key}','${path}')">
+          <img src="${path}" alt="${key}" onerror="this.style.opacity=0.25" />
+          <span>${key.replaceAll("_", " ")}</span>
+        </div>
+      `).join("");
+      openModal("emojiModal");
+    }
+    function sendEmote(key, path) {
+      addChat("Z", `<img src="${path}" alt="${key}" style="width:42px;height:42px;vertical-align:middle;border-radius:8px;" />`);
+      closeModal("emojiModal");
+      toast(`Sent ${key.replaceAll("_", " ")}`);
     }
 
     // --- VOICE ROOM ENTRY & GUIDELINES ---
@@ -831,7 +951,7 @@
     });
     rib.addEventListener("touchend", () => { isDrag = false; });
 
-    // --- ROOM MODES RENDERER ---
+    // --- ROOM MODES RENDERER (10 TOTAL SEATS: OWNER + PARTNER + 8 SEATS) ---
     function setRoomMode(m) {
       roomMode = m; closeModal("roomMenuModal"); renderRoomStage();
       toast("Mode: " + m.toUpperCase());
@@ -876,19 +996,23 @@
       if (roomMode === "game") {
         stage.innerHTML = `
           <div class="menu-grid">
-            <div class="menu-tile" onclick="toast('Oh My Card 1v1/2v2/4v4')">🃏 Oh My Card</div>
-            <div class="menu-tile" onclick="toast('Jackaro 1v1/2v2/4v4')">🥤 Jackaro</div>
-            <div class="menu-tile" onclick="toast('Crazy Alpaca')">🦙 Crazy Alpaca</div>
-            <div class="menu-tile" onclick="toast('Ludo 1v1/2v2/4v4')">🎲 Ludo</div>
+            <div class="menu-tile" onclick="playGame('dot_boxes')">⬜ Dot and Boxes</div>
+            <div class="menu-tile" onclick="playGame('bankroll')">💰 Bankroll</div>
+            <div class="menu-tile" onclick="playGame('chess')">♟️ Chess</div>
+            <div class="menu-tile" onclick="playGame('bowling')">🎳 Bowling</div>
+            <div class="menu-tile" onclick="playGame('pool')">🎱 8-Ball Pool</div>
+            <div class="menu-tile" onclick="playGame('ludo')">🎲 Ludo</div>
+            <div class="menu-tile" onclick="playGame('carrom')">🪙 Carrom</div>
+            <div class="menu-tile" onclick="playGame('spy')">🕵️ Spy</div>
+            <div class="menu-tile" onclick="playGame('hide')">🙈 Hide</div>
           </div>`;
         return;
       }
 
-      // DEFAULT NORMAL ROOM (Owner Permanent Seat + Optional Partner + 8 Seats)
       const ownerHtml = `
         <div class="owner-row">
           <div class="seat"><div class="seat-circle owner-ring ${isMicOn?'talking':''}">Z</div><div class="seat-name">Z (Owner)</div></div>
-          ${ownerPartner ? `<span class="heart-line">♥</span><div class="seat" onclick="tapSeat(0)"><div class="seat-circle">${seats[0]||'+'}</div><div class="seat-name">Partner</div></div>` : ''}
+          ${ownerPartner ? `<span class="heart-line">♥</span><div class="seat" onclick="tapPartnerSeat()"><div class="seat-circle">${partnerSeat||'+'}</div><div class="seat-name">Partner</div></div>` : ''}
         </div>`;
       const eightHtml = `<div class="seats-grid-4">${seats.map((s,i)=>`
         <div class="seat" onclick="tapSeat(${i})">
@@ -898,6 +1022,11 @@
       stage.innerHTML = ownerHtml + eightHtml;
     }
 
+    function tapPartnerSeat() {
+      if (micOrderOn) { toast("Mic Order ON — Added to Waiting List!"); addChat("MicOrder", "User joined Partner waiting list.", true); return; }
+      partnerSeat = partnerSeat ? "" : "CP";
+      renderRoomStage();
+    }
     function tapSeat(i) {
       if (micOrderOn) { toast("Mic Order ON — Added to Waiting List!"); addChat("MicOrder", "User joined the waiting list.", true); return; }
       seats[i] = seats[i] ? "" : "You";
@@ -946,7 +1075,6 @@
       addChat("Z", inp.value.trim()); inp.value = "";
       completeTask("msg");
     }
-    function sendEmoji(e) { addChat("Z", `<span style="font-size:22px;">${e}</span>`); closeModal("emojiModal"); }
     function completeTask(k) {
       const b = document.getElementById("t-" + k);
       if (b && b.textContent !== "Done") { b.textContent = "Done"; b.style.background = "#16a34a"; toast("Task Done! -1 Min timer!"); }
@@ -967,7 +1095,9 @@
     // --- GIFTS & RETURN GOLD / CHARM MATH ---
     async function openGiftDrawer() {
       openModal("giftModal");
-      document.getElementById("giftReceivers").innerHTML = ["Z (Owner)", "Partner", "Self"].map(n =>
+      const receivers = ["Z (Owner)", ...(partnerSeat ? ["Partner"] : []), "Self"];
+      if (!receivers.includes(selectedReceiver)) selectedReceiver = "Z (Owner)";
+      document.getElementById("giftReceivers").innerHTML = receivers.map(n =>
         `<span class="stage-pill" style="${selectedReceiver===n?'background:#7c3aed;color:#fff;':''}" onclick="selectedReceiver='${n}';openGiftDrawer()">${n}</span>`
       ).join("");
       const { data } = await sb.from("virtual_gifts").select("*").eq("is_reward_only", false).order("coin_price");
@@ -998,24 +1128,199 @@
     // --- DRAW CANVAS ---
     let penMode = "pen", drawing = false;
     function openDrawWidget() { closeModal("fourDotModal"); openModal("drawModal"); }
-    const cvs = document.getElementById("drawCanvas"), ctx = cvs.getContext("2d");
+    const cvs = document.getElementById("drawCanvas"), dctx = cvs.getContext("2d");
     cvs.addEventListener("touchstart", e => { drawing = true; drawMove(e); });
     cvs.addEventListener("touchmove", e => { if (!drawing) return; e.preventDefault(); drawMove(e); });
-    cvs.addEventListener("touchend", () => { drawing = false; ctx.beginPath(); });
+    cvs.addEventListener("touchend", () => { drawing = false; dctx.beginPath(); });
     function drawMove(e) {
       const r = cvs.getBoundingClientRect(), t = e.touches[0];
       const x = (t.clientX - r.left) * (cvs.width / r.width), y = (t.clientY - r.top) * (cvs.height / r.height);
-      ctx.lineWidth = penMode === "eraser" ? 16 : 4;
-      ctx.lineCap = "round";
-      ctx.strokeStyle = penMode === "eraser" ? "#fff" : document.getElementById("penColor").value;
-      ctx.lineTo(x, y); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x, y);
+      dctx.lineWidth = penMode === "eraser" ? 16 : 4;
+      dctx.lineCap = "round";
+      dctx.strokeStyle = penMode === "eraser" ? "#fff" : document.getElementById("penColor").value;
+      dctx.lineTo(x, y); dctx.stroke(); dctx.beginPath(); dctx.moveTo(x, y);
     }
-    function clearCanvas() { ctx.clearRect(0, 0, cvs.width, cvs.height); }
+    function clearCanvas() { dctx.clearRect(0, 0, cvs.width, cvs.height); }
     function saveCanvas() { toast("Drawing saved to device!"); }
 
     function genLucky() { document.getElementById("luckyVal").textContent = Math.floor(Math.random() * 101); }
     function startPK() { pkActive = true; document.getElementById("pkHeader").style.display = "block"; closeModal("pkModal"); renderRoomStage(); toast("PK Started!"); }
     function stopPK() { pkActive = false; document.getElementById("pkHeader").style.display = "none"; closeModal("pkModal"); renderRoomStage(); }
+
+    // --- ALL 9 PLAYABLE GAMES ENGINE ---
+    let gameTimerId = null, gameSec = 10;
+    let poolAim = 0, cueBall = { x: 115, y: 120 };
+    let dnbCells = Array(9).fill(""), dnbTurn = "X";
+    let bankScore = 0, bankPot = 120;
+    let chessBoard = [], chessSel = null;
+    let bowlPins = 10, bowlScore = 0;
+    let ludoPos = [0, 0], ludoTurn = 0;
+    let carromCoins = [{ x: 35, y: 35 }, { x: 65, y: 35 }, { x: 50, y: 50 }, { x: 35, y: 65 }, { x: 65, y: 65 }], carromScore = 0;
+    let spyWord = "Pizza", spyRoleRevealed = false;
+    let hideTarget = 2, hideFound = false;
+
+    function closeGameOverlay() {
+      document.getElementById("gameOverlay").classList.remove("open");
+      clearInterval(gameTimerId);
+    }
+
+    function playGame(game) {
+      const overlay = document.getElementById("gameOverlay");
+      const title = document.getElementById("gameTitle");
+      const sub = document.getElementById("gameSub");
+      const body = document.getElementById("gameBody");
+      clearInterval(gameTimerId);
+      gameSec = 10;
+      overlay.classList.add("open");
+
+      const labels = {
+        pool: "8-Ball Pool", dot_boxes: "Dot and Boxes", bankroll: "Bankroll",
+        chess: "Chess", bowling: "Bowling", ludo: "Ludo",
+        carrom: "Carrom", spy: "Who's the Spy", hide: "Hide and Seek"
+      };
+      title.textContent = labels[game] || game;
+      sub.textContent = `Turn Timer: ${gameSec}s`;
+      gameTimerId = setInterval(() => {
+        gameSec = gameSec <= 1 ? 10 : gameSec - 1;
+        sub.textContent = `Turn Timer: ${gameSec}s`;
+      }, 1000);
+
+      if (game === "pool") {
+        body.innerHTML = `
+          <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:6px;">
+            <span>Solids <i class="pool-balls-dot" style="background:#f59e0b;"></i> vs Stripes <i class="pool-balls-dot stripe"></i></span>
+            <span id="poolMsg">Stick-side aim · Max 48px arrow</span>
+          </div>
+          <canvas id="poolCanvas" width="430" height="225" style="width:100%;border-radius:12px;background:#0e7a68;touch-action:none;"></canvas>
+          <button class="btn-pill sm" style="margin-top:8px;width:100%;" onclick="cueBall.x=Math.min(340,cueBall.x+26);drawPool();toast('Cue shot taken!')">Break / Shoot</button>`;
+        const pc = document.getElementById("poolCanvas");
+        pc.addEventListener("pointermove", (e) => {
+          const r = pc.getBoundingClientRect();
+          const px = (e.clientX - r.left) * (pc.width / r.width);
+          const py = (e.clientY - r.top) * (pc.height / r.height);
+          poolAim = Math.atan2(cueBall.y - py, cueBall.x - px);
+          drawPool();
+        });
+        drawPool();
+      } else if (game === "dot_boxes") {
+        renderDotBoxes(body);
+      } else if (game === "bankroll") {
+        body.innerHTML = `
+          <div style="text-align:center;">
+            <div style="font-size:13px;color:#cbd5e1;">Bank Pot: <b id="bankPotTxt">${bankPot}</b> · Your Score: <b id="bankScoreTxt">${bankScore}</b></div>
+            <div style="font-size:46px;margin:14px 0;">🏦🎲</div>
+            <div style="display:flex;gap:8px;justify-content:center;">
+              <button class="btn-pill sm gold" onclick="rollBankroll()">Roll Dice</button>
+              <button class="btn-pill sm" onclick="bankScore+=bankPot;bankPot=100;playGame('bankroll');toast('Banked!')">Bank Now</button>
+            </div>
+          </div>`;
+      } else if (game === "chess") {
+        if (!chessBoard.length) resetChess();
+        renderChess(body);
+      } else if (game === "bowling") {
+        body.innerHTML = `
+          <div style="text-align:center;">
+            <div style="font-size:13px;margin-bottom:8px;">Pins Standing: <b id="bowlPinsTxt">${bowlPins}</b>/10 · Total Score: <b id="bowlScoreTxt">${bowlScore}</b></div>
+            <div style="font-size:48px;margin:10px 0;">🎳</div>
+            <button class="btn-pill sm gold" onclick="bowlThrow()">Throw Ball</button>
+          </div>`;
+      } else if (game === "ludo") {
+        body.innerHTML = `
+          <div style="font-size:12px;margin-bottom:6px;">Turn: <b>${ludoTurn === 0 ? "You (Red)" : "Bot (Teal)"}</b></div>
+          <div class="ludo-track">${Array.from({length:8}).map((_,i)=>`<div class="ludo-slot">${i+1}${ludoPos[0]===i?' 🔴':''}${ludoPos[1]===i?' 🟢':''}</div>`).join("")}</div>
+          <button class="btn-pill sm" style="margin-top:10px;width:100%;" onclick="stepLudo()">Roll &amp; Move</button>`;
+      } else if (game === "carrom") {
+        renderCarrom(body);
+      } else if (game === "spy") {
+        body.innerHTML = `
+          <div style="text-align:center;">
+            <div style="font-size:13px;color:#cbd5e1;margin-bottom:8px;">Tap to check if you are Civilian or Undercover Spy.</div>
+            <div id="spyCard" style="font-size:20px;font-weight:900;padding:18px;border-radius:14px;background:#1f2b48;margin-bottom:10px;">${spyRoleRevealed ? `Secret Word: ${spyWord}` : "Hidden Role"}</div>
+            <button class="btn-pill sm" onclick="spyRoleRevealed=!spyRoleRevealed;playGame('spy')">${spyRoleRevealed ? "Hide" : "Reveal Word"}</button>
+          </div>`;
+      } else if (game === "hide") {
+        body.innerHTML = `
+          <div style="text-align:center;margin-bottom:8px;">Pick a hiding spot (1–4) to find your friend: <b>${hideFound ? "Found!" : "Searching..."}</b></div>
+          <div class="dnb-grid" style="grid-template-columns:repeat(2,1fr);">${[1,2,3,4].map(n=>`<div class="dnb-cell" onclick="hideFound=(${n}===hideTarget);hideTarget=Math.floor(Math.random()*4)+1;playGame('hide');toast(hideFound?'Found!':'Missed!')">Door ${n}</div>`).join("")}</div>`;
+      }
+    }
+
+    function drawPool() {
+      const pc = document.getElementById("poolCanvas");
+      if (!pc) return;
+      const pctx = pc.getContext("2d");
+      const BALL_R = 7.8;
+      pctx.setTransform(1, 0, 0, 1, 0, 0);
+      pctx.clearRect(0, 0, pc.width, pc.height);
+      pctx.save();
+      pctx.fillStyle = "#0e7a68";
+      pctx.fillRect(0, 0, pc.width, pc.height);
+      const rackX = 300, rackY = 112;
+      for (let r = 0; r < 5; r++) {
+        for (let i = 0; i <= r; i++) {
+          const bx = rackX + r * (BALL_R * 1.9);
+          const by = rackY + (i - r / 2) * (BALL_R * 2.05);
+          pctx.beginPath(); pctx.arc(bx, by, BALL_R, 0, Math.PI * 2);
+          pctx.fillStyle = (r === 2 && i === 1) ? "#111827" : ((r + i) % 2 === 0 ? "#f59e0b" : "#ef4444");
+          pctx.fill();
+        }
+      }
+      pctx.beginPath(); pctx.arc(cueBall.x, cueBall.y, BALL_R, 0, Math.PI * 2);
+      pctx.fillStyle = "#f8fafc"; pctx.fill();
+      const tx = cueBall.x + Math.cos(poolAim) * 48;
+      const ty = cueBall.y + Math.sin(poolAim) * 48;
+      pctx.beginPath(); pctx.moveTo(cueBall.x, cueBall.y); pctx.lineTo(tx, ty);
+      pctx.strokeStyle = "#fde047"; pctx.lineWidth = 1.8; pctx.stroke();
+      pctx.restore();
+    }
+
+    function renderDotBoxes(body) {
+      body.innerHTML = `<div style="font-size:12px;margin-bottom:8px;">Turn: <b>${dnbTurn}</b></div><div class="dnb-grid">${dnbCells.map((v,i)=>`<div class="dnb-cell" onclick="if(!dnbCells[${i}]){dnbCells[${i}]=dnbTurn;dnbTurn=dnbTurn==='X'?'O':'X';renderDotBoxes(document.getElementById('gameBody'));}">${v||'+'}</div>`).join("")}</div>`;
+    }
+    function rollBankroll() {
+      const d = Math.floor(Math.random() * 6) + 1;
+      if (d === 1) { bankPot = 100; toast("Rolled 1 — Bust!"); } else { bankPot += d * 25; toast(`Rolled ${d} — Pot +${d*25}`); }
+      playGame("bankroll");
+    }
+    function resetChess() {
+      const back = ["♜","♞","♝","♛","♚","♝","♞","♜"];
+      const front = Array(8).fill("♟");
+      chessBoard = [back.map(p=>p.replace(/[♜-♚]/g,c=>String.fromCharCode(c.charCodeAt(0)-6))), front.map(()=>"♙"), ...Array(4).fill(null).map(()=>Array(8).fill("")), front, back];
+      chessSel = null;
+    }
+    function renderChess(body) {
+      body.innerHTML = `<div class="chess-board">${chessBoard.flatMap((row,r)=>row.map((piece,c)=>{
+        const sel = chessSel && chessSel[0]===r && chessSel[1]===c ? "sel" : "";
+        return `<div class="chess-sq ${(r+c)%2===0?'light':'dark'} ${sel}" onclick="tapChess(${r},${c})">${piece}</div>`;
+      })).join("")}</div>`;
+    }
+    function tapChess(r, c) {
+      if (!chessSel) { if (chessBoard[r][c]) chessSel = [r, c]; }
+      else {
+        const [sr, sc] = chessSel;
+        if (sr !== r || sc !== c) { chessBoard[r][c] = chessBoard[sr][sc]; chessBoard[sr][sc] = ""; }
+        chessSel = null;
+      }
+      renderChess(document.getElementById("gameBody"));
+    }
+    function bowlThrow() {
+      const hit = Math.min(bowlPins, Math.floor(Math.random() * 7) + 4);
+      bowlPins -= hit; bowlScore += hit;
+      if (bowlPins <= 0) { bowlPins = 10; toast("Strike! Reset pins"); }
+      playGame("bowling");
+    }
+    function stepLudo() {
+      const roll = Math.floor(Math.random() * 6) + 1;
+      ludoPos[ludoTurn] = (ludoPos[ludoTurn] + roll) % 8;
+      ludoTurn = 1 - ludoTurn;
+      toast(`Rolled ${roll}`);
+      playGame("ludo");
+    }
+    function renderCarrom(body) {
+      body.innerHTML = `
+        <div style="font-size:12px;margin-bottom:6px;">Pot Coins · Score: <b>${carromScore}</b></div>
+        <div class="carrom-board" id="carromBoard">${carromCoins.map((c,i)=>`<div class="carrom-coin" style="left:${c.x}%;top:${c.y}%;background:${i===2?'#dc2626':'#111827'};" onclick="carromCoins.splice(${i},1);carromScore+=10;if(!carromCoins.length){carromCoins=[{x:35,y:35},{x:65,y:35},{x:50,y:50},{x:35,y:65},{x:65,y:65}];}renderCarrom(document.getElementById('gameBody'));"></div>`).join("")}</div>`;
+    }
 
     // --- SUPABASE LIVE SYNC (ADMIN PANEL v4) ---
     async function throwRedPacket() {
@@ -1064,24 +1369,6 @@
       if (data.custom_css) { const s = document.createElement("style"); s.textContent = data.custom_css; document.head.appendChild(s); }
     }
     syncLiveTheme();
-    function playGame(game) {
-  const names = {
-    spy: "Who's the Spy",
-    hide: "Hide And Seek",
-    card: "Oh My Card",
-    wolf: "Space Werewolf",
-    draw: "Guess My Drawing",
-    jackaro: "Jackaro",
-    ludo: "Ludo",
-    carrom: "Carrom",
-    pool: "Pool"
-  };
-  if (typeof toast === "function") {
-    toast("Opening " + (names[game] || game) + "...");
-  } else {
-    alert("Opening " + (names[game] || game) + "...");
-  }
-}
   </script>
 </body>
 </html>
