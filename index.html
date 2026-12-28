@@ -225,13 +225,12 @@
 
   <!-- LOGIN GATE (ALWAYS SHOWN ON RESTART / UPDATE) -->
   <div id="loginGate">
-    <div class="login-card">
-      <h2 style="font-family:'Playfair Display',serif;font-size:28px;margin-bottom:6px;">PlayZee Login</h2>
-      <p style="font-size:12.5px;color:var(--muted);margin-bottom:14px;">Enter your player name &amp; ID to sync with Admin / Room.</p>
-      <input id="loginName" class="m-input" placeholder="Player Name (e.g. Z)" />
-      <input id="loginId" class="m-input" placeholder="Player ID (e.g. 488682)" />
-      <button class="btn-pill" style="width:100%;" onclick="submitLogin()">Continue to PlayZee</button>
-    </div>
+  <div class="login-card" style="text-align:center;">
+    <h2 style="font-family:'Playfair Display',serif;font-size:28px;margin-bottom:6px;">PlayZee Login</h2>
+    <p style="font-size:12.5px;color:var(--muted);margin-bottom:16px;">Continue with your Gmail account.</p>
+    <button class="btn-pill" style="width:100%;" onclick="signInWithGmail()">Continue with Google (Gmail)</button>
+  </div>
+</div>
   </div>
 
   <div id="rpStripWrap"><div id="rpStripText"></div></div>
@@ -542,17 +541,36 @@
       document.getElementById("profId").textContent = currentUser.id;
       document.querySelectorAll(".user-id-txt").forEach(e => e.textContent = currentUser.id);
     }
-    function submitLogin() {
-      currentUser.name = (document.getElementById("loginName").value || "Z").trim();
-      currentUser.id = (document.getElementById("loginId").value || "488682").trim();
-      localStorage.setItem("pz_name", currentUser.name);
-      localStorage.setItem("pz_id", currentUser.id);
-      applyUserUI();
-      document.getElementById("loginGate").classList.add("hidden");
-      toast(`Welcome ${currentUser.name}!`);
-    }
-    function logoutToGate() { document.getElementById("loginGate").classList.remove("hidden"); }
+    async function signInWithGmail() {
+  if (!sb) { toast("Supabase client not loaded"); return; }
+  const { error } = await sb.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: window.location.origin }
+  });
+  if (error) toast(error.message);
+}
+
+async function initGmailSession() {
+  if (!sb) return;
+  const { data: { session } } = await sb.auth.getSession();
+  if (session && session.user) {
+    currentUser.name = session.user.user_metadata?.full_name || session.user.email?.split("@")[0] || "Z";
+    currentUser.id = session.user.email || session.user.id.slice(0, 6);
+    localStorage.setItem("pz_name", currentUser.name);
+    localStorage.setItem("pz_id", currentUser.id);
     applyUserUI();
+    document.getElementById("loginGate")?.classList.add("hidden");
+  } else {
+    document.getElementById("loginGate")?.classList.remove("hidden");
+  }
+}
+
+async function logoutToGate() {
+  if (sb) await sb.auth.signOut();
+  document.getElementById("loginGate")?.classList.remove("hidden");
+}
+
+initGmailSession();
 
     function switchTab(tab) {
       document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
