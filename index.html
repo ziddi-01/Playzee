@@ -219,6 +219,28 @@
     .emote-tile { background: #fff; border: 1.5px solid #e9d5ff; border-radius: 14px; padding: 8px 6px; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 800; }
     .emote-tile img { width: 46px; height: 46px; object-fit: contain; }
     #toast { position: fixed; bottom: 86px; left: 50%; transform: translateX(-50%); background: #2d1b4e; color: #fff; padding: 8px 16px; border-radius: 999px; font-size: 12px; font-weight: 700; display: none; z-index: 5000; }
+    .seat-circle {
+  position: relative;
+  overflow: visible;
+}
+.seat-emote-overlay {
+  position: absolute;
+  inset: -6px;
+  width: calc(100% + 12px);
+  height: calc(100% + 12px);
+  object-fit: contain;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 20;
+  animation: seatEmotePop 2.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes seatEmotePop {
+  0%   { opacity: 0; transform: scale(0.45); }
+  12%  { opacity: 1; transform: scale(1.12); }
+  20%  { opacity: 1; transform: scale(1); }
+  85%  { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.8); }
+}
   </style>
 </head>
 <body>
@@ -661,12 +683,60 @@ initGmailSession();
       addChat(currentUser.name, inp.value.trim()); inp.value = "";
       playSoundCue(580); completeTask("msg");
     }
-    function openEmojiModal() {
-      document.getElementById("emoteGrid").innerHTML = Object.entries(EMOTE_FILES).map(([k,p]) =>
-        `<div class="emote-tile" onclick="addChat(currentUser.name,'<img src=\\'${p}\\' style=\\'width:42px;height:42px;vertical-align:middle;border-radius:8px;\\'/>');closeModal('emojiModal');playSoundCue(820)"><img src="${p}" onerror="this.style.opacity=0.25"/><span>${k.replaceAll('_',' ')}</span></div>`
-      ).join("");
-      openModal("emojiModal");
-    }
+    function getMySeatId() {
+  if (partnerSeat && currentUser.isPartner) return "partner";
+  const idx = seats.indexOf(currentUser.name);
+  if (idx !== -1) return `seat-${idx}`;
+  return "owner";
+}
+
+function playEmoteOnSeat(seatId, emotePath) {
+  const targets = document.querySelectorAll(`[data-seat-id="${seatId}"]`);
+  targets.forEach((el) => {
+    el.querySelector(".seat-emote-overlay")?.remove();
+    const img = document.createElement("img");
+    img.src = emotePath + "?t=" + Date.now();
+    img.className = "seat-emote-overlay";
+    el.appendChild(img);
+    setTimeout(() => img.remove(), 2800);
+  });
+}
+
+function openEmojiModal() {
+  const grid = document.getElementById("emoteGrid");
+  grid.innerHTML = Object.entries(EMOTE_FILES).map(([key, path]) => `
+    <div class="emote-tile" onclick="sendSeatEmote('${key}', '${path}')">
+      <img src="${path}" alt="${key}" onerror="this.style.opacity=0.25" />
+      <span>${key.replaceAll("_", " ")}</span>
+    </div>
+  `).join("");
+  openModal("emojiModal");
+}
+
+async function sendSeatEmote(key, path) {
+  const seatId = getMySeatId();
+  closeModal("emojiModal");
+  playSoundCue(820);
+  playEmoteOnSeat(seatId, path);
+
+  if (sb && window._emoteChannel) {
+    window._emoteChannel.send({
+      type: "broadcast",
+      event: "seat_emote",
+      payload: { seatId, path, key, user: currentUser.name }
+    });
+  }
+}
+
+if (sb) {
+  window._emoteChannel = sb.channel("playzee-room-emotes")
+    .on("broadcast", { event: "seat_emote" }, ({ payload }) => {
+      if (payload?.seatId && payload?.path) {
+        playEmoteOnSeat(payload.seatId, payload.path);
+      }
+    })
+    .subscribe();
+}
     function completeTask(k) { const b = document.getElementById("t-" + k); if (b) { b.textContent = "Done"; b.style.background = "#16a34a"; } toast("Task completed!"); }
     function switchVrList(_, el) { document.querySelectorAll(".vr-sub span").forEach(s => s.classList.remove("act")); el.classList.add("act"); }
     function sendDm() {
@@ -683,45 +753,9 @@ initGmailSession();
     let gameTimerId = null, dnbCells = Array(9).fill(""), dnbTurn = "X", bankPot = 120, bowlPins = 10, bowlScore = 0, ludoPos = [0,0], ludoTurn = 0, carromCoins = [{x:35,y:35},{x:65,y:35},{x:50,y:50},{x:35,y:65},{x:65,y:65}], carromScore = 0, poolAim = 0, cueBall = {x:115,y:112};
     function closeGameOverlay() { document.getElementById("gameOverlay").classList.remove("open"); clearInterval(gameTimerId); }
     function playGame(g) {
-      const labels = { pool:"8-Ball Pool", dot_boxes:"Dot and Boxes", bankroll:"Bankroll", chess:"Chess", bowling:"Bowling", ludo:"Ludo", carrom:"Carrom", spy:"Who's the Spy", hide:"Hide and Seek" };
-      document.getElementById("gameTitle").textContent = labels[g] || g;
-      let s = 10; clearInterval(gameTimerId);
-      document.getElementById("gameSub").textContent = `Turn Timer: ${s}s`;
-      gameTimerId = setInterval(() => { s = s <= 1 ? 10 : s - 1; document.getElementById("gameSub").textContent = `Turn Timer: ${s}s`; }, 1000);
-      const body = document.getElementById("gameBody");
-      document.getElementById("gameOverlay").classList.add("open");
-
-      if (g === "pool") {
-        body.innerHTML = `<div style="font-size:11px;margin-bottom:6px;">Solids <i class="pool-balls-dot" style="background:#f59e0b"></i> vs Stripes <i class="pool-balls-dot stripe"></i></div><canvas id="poolCanvas" width="430" height="225" style="width:100%;border-radius:12px;background:#0e7a68;touch-action:none"></canvas>`;
-        const pc = document.getElementById("poolCanvas"), pctx = pc.getContext("2d");
-        const drawP = () => {
-          pctx.setTransform(1,0,0,1,0,0); pctx.clearRect(0,0,pc.width,pc.height);
-          pctx.fillStyle="#0e7a68"; pctx.fillRect(0,0,pc.width,pc.height);
-          for(let r=0;r<5;r++)for(let i=0;i<=r;i++){pctx.beginPath();pctx.arc(300+r*14.8,112+(i-r/2)*16,7.8,0,Math.PI*2);pctx.fillStyle=(r===2&&i===1)?"#111827":((r+i)%2===0?"#f59e0b":"#ef4444");pctx.fill();}
-          pctx.beginPath();pctx.arc(cueBall.x,cueBall.y,7.8,0,Math.PI*2);pctx.fillStyle="#fff";pctx.fill();
-          pctx.beginPath();pctx.moveTo(cueBall.x,cueBall.y);pctx.lineTo(cueBall.x+Math.cos(poolAim)*48,cueBall.y+Math.sin(poolAim)*48);pctx.strokeStyle="#fde047";pctx.lineWidth=2;pctx.stroke();
-        };
-        pc.onpointermove = e => { const r = pc.getBoundingClientRect(); poolAim = Math.atan2(cueBall.y-(e.clientY-r.top)*(pc.height/r.height), cueBall.x-(e.clientX-r.left)*(pc.width/r.width)); drawP(); };
-        drawP();
-      } else if (g === "dot_boxes") {
-        body.innerHTML = `<div class="dnb-grid">${dnbCells.map((v,i)=>`<div class="dnb-cell" onclick="if(!dnbCells[${i}]){dnbCells[${i}]=dnbTurn;dnbTurn=dnbTurn==='X'?'O':'X';playGame('dot_boxes')}">${v||'+'}</div>`).join("")}</div>`;
-      } else if (g === "bankroll") {
-        body.innerHTML = `<div style="text-align:center">Pot: <b>${bankPot}</b><br><br><button class="btn-pill sm gold" onclick="const d=Math.floor(Math.random()*6)+1;bankPot=d===1?100:bankPot+d*25;playGame('bankroll')">Roll Dice</button></div>`;
-      } else if (g === "chess") {
-        const rows = [["♜","♞","♝","♛","♚","♝","♞","♜"],Array(8).fill("♟"),Array(8).fill(""),Array(8).fill(""),Array(8).fill(""),Array(8).fill(""),Array(8).fill("♙"),["♖","♘","♗","♕","♔","♗","♘","♖"]];
-        body.innerHTML = `<div class="chess-board">${rows.flatMap((r,ri)=>r.map((p,ci)=>`<div class="chess-sq ${(ri+ci)%2?'dark':'light'}" onclick="toast('Move ${p||'sq'}')">${p}</div>`)).join("")}</div>`;
-      } else if (g === "bowling") {
-        body.innerHTML = `<div style="text-align:center">Pins: <b>${bowlPins}</b> · Score: <b>${bowlScore}</b><br><br><button class="btn-pill sm gold" onclick="const h=Math.min(bowlPins,Math.floor(Math.random()*7)+4);bowlPins=bowlPins-h<=0?10:bowlPins-h;bowlScore+=h;playGame('bowling')">Throw</button></div>`;
-      } else if (g === "ludo") {
-        body.innerHTML = `<div class="ludo-track">${Array.from({length:8}).map((_,i)=>`<div class="ludo-slot">${i+1}${ludoPos[0]===i?' 🔴':''}${ludoPos[1]===i?' 🟢':''}</div>`).join("")}</div><button class="btn-pill sm" style="margin-top:8px;width:100%" onclick="ludoPos[ludoTurn]=(ludoPos[ludoTurn]+Math.floor(Math.random()*6)+1)%8;ludoTurn=1-ludoTurn;playGame('ludo')">Roll</button>`;
-      } else if (g === "carrom") {
-        body.innerHTML = `<div style="margin-bottom:6px">Score: <b>${carromScore}</b></div><div class="carrom-board">${carromCoins.map((c,i)=>`<div class="carrom-coin" style="left:${c.x}%;top:${c.y}%;background:${i===2?'#dc2626':'#111827'}" onclick="carromCoins.splice(${i},1);carromScore+=10;if(!carromCoins.length)carromCoins=[{x:35,y:35},{x:65,y:35},{x:50,y:50},{x:35,y:65},{x:65,y:65}];playGame('carrom')"></div>`).join("")}</div>`;
-      } else if (g === "spy") {
-        body.innerHTML = `<div style="text-align:center;padding:16px">Secret Word: <b>Pizza</b><br><br><button class="btn-pill sm" onclick="toast('Role checked!')">Next Round</button></div>`;
-      } else {
-        body.innerHTML = `<div class="dnb-grid" style="grid-template-columns:1fr 1fr">${[1,2,3,4].map(n=>`<div class="dnb-cell" onclick="toast(Math.random()>0.5?'Found!':'Missed!')">Door ${n}</div>`).join("")}</div>`;
-      }
-    }
+  const map = { dot_boxes: "dnb", hide_and_seek: "hide", whos_the_spy: "spy" };
+  window.location.href = `games.html?game=${map[g] || g}`;
+}
 
     // SUPABASE SAFE SYNC
     async function openGiftDrawer() {
