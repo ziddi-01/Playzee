@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PlayZee — Finalized Games</title>
+  <style>
+    :root { --bg:#0d111a; --card:#171f33; --line:rgba(255,255,255,.14); --accent:#7c3aed; --gold:#f59e0b; --txt:#f8fafc; --muted:#94a3b8; }
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+    body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--txt);max-width:480px;margin:0 auto;min-height:100vh;padding:12px}
+    .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+    .pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .gcard{background:linear-gradient(145deg,#1d2742,#13192b);border:1px solid var(--line);border-radius:16px;padding:14px;cursor:pointer;text-align:left}
+    .gcard b{display:block;font-size:15px;margin-bottom:4px}
+    .gcard span{font-size:11px;color:var(--muted)}
+    #stage{display:none;position:fixed;inset:0;max-width:480px;margin:0 auto;background:#0b0f19;z-index:50;padding:12px;overflow-y:auto}
+    #stage.open{display:flex;flex-direction:column;gap:10px}
+    .lobby{background:linear-gradient(180deg,#2a2623,#171514);border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:14px}
+    .tiers{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+    .tier{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:10px;cursor:pointer}
+    .tier.active{border-color:var(--gold);background:rgba(245,158,11,.16)}
+    .btn{border:none;border-radius:12px;padding:10px 14px;font-weight:800;cursor:pointer;color:#fff;background:var(--accent)}
+    .btn.gold{background:linear-gradient(90deg,#f59e0b,#ea580c);color:#111}
+    .btn.sm{padding:6px 10px;font-size:12px}
+    .hud{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px;font-size:12px}
+    .board-wrap{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px}
+    svg.dnb{width:100%;height:auto;background:#101828;border-radius:12px;touch-action:none}
+    .chess8{display:grid;grid-template-columns:repeat(8,1fr);border-radius:10px;overflow:hidden;border:3px solid #5c4033}
+    .sq{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer}
+    .sq.l{background:#e7d3b5;color:#1b140f}.sq.d{background:#7c583c;color:#fff}.sq.sel{outline:3px solid #facc15;z-index:2}
+    .ludo15{display:grid;grid-template-columns:repeat(15,1fr);aspect-ratio:1;border-radius:10px;overflow:hidden;border:3px solid #4a3525;background:#f8fafc}
+    .lcell{border:.5px solid rgba(0,0,0,.08);display:flex;align-items:center;justify-content:center;font-size:9px}
+    .tok{width:11px;height:11px;border-radius:50%;border:1.5px solid #fff}
+    .bar-row{display:flex;gap:8px;align-items:center;margin-top:8px}
+    input[type=range]{flex:1}
+  </style>
+</head>
+<body>
+  <div class="top">
+    <div><strong style="font-size:18px">PlayZee Games</strong> <span class="pill" id="userBadge">Player</span></div>
+    <div class="pill">🪙 <span id="coins">5000</span></div>
+  </div>
+  <div class="grid" id="gameMenu"></div>
+
+  <div id="stage">
+    <div class="hud">
+      <div><strong id="stTitle">Game</strong> · <span id="stMode"></span></div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <span class="pill" id="stTimer">10s</span>
+        <button class="btn sm" onclick="toggleSpec()">Spectate: <span id="specTxt">OFF</span></button>
+        <button class="btn sm" onclick="closeStage()">✕</button>
+      </div>
+    </div>
+    <div id="lobbyBox" class="lobby">
+      <div style="display:flex;justify-content:space-between;font-size:12px">
+        <span>Matches: <b id="mCount">0</b> · Win: <b id="wRate">0%</b></span>
+        <span id="modeToggleWrap"></span>
+      </div>
+      <div class="tiers" id="tierBox"></div>
+      <button class="btn gold" style="width:100%" onclick="startMatch()">START</button>
+    </div>
+    <div id="gameBox" class="board-wrap" style="display:none"></div>
+  </div>
+
+  <script>
+    const GAMES = [
+      { id:"dnb", name:"Dots & Boxes", sub:"5×5 · 6×6 · 7×7 SVG", tiers:[["Starter",100],["Classic",500],["Master",1000],["Legend",2500]] },
+      { id:"pool", name:"8-Ball Pool", sub:"Butt-End Stick · 1v1", tiers:[["Starter",100],["Classic",500],["Master",1000],["Legend",2500]] },
+      { id:"chess", name:"Chess", sub:"10s Auto-Play · 4 Tiers", tiers:[["Junior",10],["Medium",50],["Pro",100],["Senior",200]] },
+      { id:"ludo", name:"Ludo", sub:"1v1 & 4P · 3D Dice", tiers:[["Junior",10],["Medium",50],["Pro",100],["Senior",200]] },
+      { id:"carrom", name:"Carrom", sub:"1v1 & 4P · Striker", tiers:[["Starter",100],["Classic",500],["Master",1000],["Legend",2500]] },
+      { id:"bankroll", name:"Bankroll", sub:"2P–4P · 7×7 Board", tiers:[["Junior",10],["Medium",50],["Pro",100],["Senior",200]] },
+      { id:"bowling", name:"Bowling", sub:"5/10 Frames · Hook", tiers:[["Starter",100],["Classic",500],["Master",1000],["Legend",2500]] },
+      { id:"spy", name:"Who's the Spy", sub:"Spy + Wordless Spy", tiers:[["Casual",0],["Ranked",100]] },
+      { id:"hide", name:"Hide & Seek 3D", sub:"School · Radar/Punch", tiers:[["Room CHC",0],["Ranked",100]] }
+    ];
+
+    let coins = Number(localStorage.getItem("pz_coins") || 5000);
+    let activeGame = null, selectedTier = 0, subMode = "1v1", spectator = false, timerId = null, sec = 10;
+    const uName = localStorage.getItem("pz_name") || "Tauqir";
+    document.getElementById("userBadge").textContent = uName;
+    document.getElementById("coins").textContent = coins.toLocaleString();
+
+    document.getElementById("gameMenu").innerHTML = GAMES.map(g =>
+      `<button class="gcard" onclick="openGame('${g.id}')"><b>${g.name}</b><span>${g.sub}</span></button>`
+    ).join("");
+
+    function openGame(id) {
+      activeGame = GAMES.find(g => g.id === id);
+      selectedTier = 0; spectator = false;
+      document.getElementById("specTxt").textContent = "OFF";
+      document.getElementById("stTitle").textContent = activeGame.name;
+      document.getElementById("lobbyBox").style.display = "block";
+      document.getElementById("gameBox").style.display = "none";
+      const wrap = document.getElementById("modeToggleWrap");
+      if (id === "ludo" || id === "carrom") {
+        subMode = "1v1";
+        wrap.innerHTML = `<button class="btn sm" onclick="subMode=subMode==='1v1'?'4P':'1v1';openGame('${id}')">${subMode}</button>`;
+      } else if (id === "spy") {
+        subMode = "Spy";
+        wrap.innerHTML = `<button class="btn sm" onclick="subMode=subMode==='Spy'?'Wordless':'Spy';openGame('${id}')">${subMode}</button>`;
+      } else { subMode = activeGame.sub; wrap.innerHTML = ""; }
+      document.getElementById("stMode").textContent = subMode;
+      document.getElementById("tierBox").innerHTML = activeGame.tiers.map((t,i) =>
+        `<div class="tier ${i===0?'active':''}" onclick="selectedTier=${i};document.querySelectorAll('.tier').forEach((e,idx)=>e.classList.toggle('active',idx===i))"><b>${t[0]}</b><div style="font-size:11px;color:var(--gold)">Entry: ${t[1]}</div></div>`
+      ).join("");
+      document.getElementById("stage").classList.add("open");
+    }
+
+    function closeStage() { clearInterval(timerId); document.getElementById("stage").classList.remove("open"); }
+    function toggleSpec() { spectator = !spectator; document.getElementById("specTxt").textContent = spectator ? "ON" : "OFF"; }
+
+    function startTimer(onTimeout) {
+      clearInterval(timerId); sec = 10;
+      document.getElementById("stTimer").textContent = sec + "s";
+      timerId = setInterval(() => {
+        sec--; document.getElementById("stTimer").textContent = sec + "s";
+        if (sec <= 0) { sec = 10; onTimeout && onTimeout(); }
+      }, 1000);
+    }
+
+    function startMatch() {
+      const entry = activeGame.tiers[selectedTier][1];
+      if (coins < entry) return alert("Not enough coins");
+      coins -= entry; localStorage.setItem("pz_coins", coins);
+      document.getElementById("coins").textContent = coins.toLocaleString();
+      document.getElementById("lobbyBox").style.display = "none";
+      const box = document.getElementById("gameBox"); box.style.display = "block";
+      startTimer(() => {});
+      if (activeGame.id === "dnb") runDNB(box, 5);
+      else if (activeGame.id === "pool") runPool(box);
+      else if (activeGame.id === "chess") runChess(box);
+      else if (activeGame.id === "ludo") runLudo(box);
+      else if (activeGame.id === "carrom") runCarrom(box);
+      else if (activeGame.id === "bankroll") runBankroll(box);
+      else if (activeGame.id === "bowling") runBowling(box);
+      else if (activeGame.id === "spy") runSpy(box);
+      else runHide(box);
+    }
+
+    function runDNB(box, dots) {
+      const h = Array.from({length:dots},()=>Array(dots-1).fill(0));
+      const v = Array.from({length:dots-1},()=>Array(dots).fill(0));
+      const b = Array.from({length:dots-1},()=>Array(dots-1).fill(0));
+      let turn = 1, sc = [0,0];
+      const render = () => {
+        const gap = 52, pad = 26, size = pad*2 + (dots-1)*gap;
+        let svg = `<svg class="dnb" viewBox="0 0 ${size} ${size}">`;
+        for(let r=0;r<dots-1;r++)for(let c=0;c<dots-1;c++) if(b[r][c]) svg+=`<rect x="${pad+c*gap}" y="${pad+r*gap}" width="${gap}" height="${gap}" fill="${b[r][c]===1?'rgba(239,68,68,.35)':'rgba(56,189,248,.35)'}"/>`;
+        for(let r=0;r<dots;r++)for(let c=0;c<dots-1;c++) svg+=`<line x1="${pad+c*gap}" y1="${pad+r*gap}" x2="${pad+(c+1)*gap}" y2="${pad+r*gap}" stroke="${h[r][c]===1?'#ef4444':h[r][c]===2?'#38bdf8':'#475569'}" stroke-width="6" stroke-linecap="round" onclick="window._dnbH(${r},${c})"/>`;
+        for(let r=0;r<dots-1;r++)for(let c=0;c<dots;c++) svg+=`<line x1="${pad+c*gap}" y1="${pad+r*gap}" x2="${pad+c*gap}" y2="${pad+(r+1)*gap}" stroke="${v[r][c]===1?'#ef4444':v[r][c]===2?'#38bdf8':'#475569'}" stroke-width="6" stroke-linecap="round" onclick="window._dnbV(${r},${c})"/>`;
+        for(let r=0;r<dots;r++)for(let c=0;c<dots;c++) svg+=`<circle cx="${pad+c*gap}" cy="${pad+r*gap}" r="6" fill="#fff"/>`;
+        svg += `</svg>`;
+        box.innerHTML = `<div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:12px"><span>You: <b>${sc[0]}</b> · Bot: <b>${sc[1]}</b></span><span>${[5,6,7].map(n=>`<button class="btn sm" onclick="runDNB(document.getElementById('gameBox'),${n})">${n}×${n}</button>`).join(" ")}</span></div>` + svg;
+      };
+      const claim = () => {
+        let got = false;
+        for(let r=0;r<dots-1;r++)for(let c=0;c<dots-1;c++) if(!b[r][c] && h[r][c] && h[r+1][c] && v[r][c] && v[r][c+1]){b[r][c]=turn;sc[turn-1]++;got=true;}
+        if(!got) turn = turn===1?2:1;
+        render();
+      };
+      window._dnbH=(r,c)=>{if(!h[r][c]){h[r][c]=turn;claim();}};
+      window._dnbV=(r,c)=>{if(!v[r][c]){v[r][c]=turn;claim();}};
+      render();
+    }
+
+    function runPool(box) {
+      box.innerHTML = `<canvas id="poolC" width="420" height="230" style="width:100%;border-radius:14px;background:#0b5d4b;border:6px solid #4a2511;touch-action:none"></canvas>
+      <div class="bar-row"><span style="font-size:11px">PWR</span><input id="pwr" type="range" min="15" max="100" value="65"><button class="btn gold sm" id="hitBtn">HIT</button></div>`;
+      const c = document.getElementById("poolC"), ctx = c.getContext("2d");
+      let cue = {x:110,y:115,vx:0,vy:0}, aim = -0.05;
+      const balls = [{x:300,y:115,col:"#111"}];
+      for(let r=0;r<4;r++)for(let i=0;i<=r;i++) balls.push({x:300+r*16,y:115+(i-r/2)*17,col:(r+i)%2?'#ef4444':'#f59e0b'});
+      const draw = () => {
+        ctx.clearRect(0,0,420,230); ctx.fillStyle="#0b5d4b"; ctx.fillRect(0,0,420,230);
+        for(const b of balls){ctx.beginPath();ctx.arc(b.x,b.y,7.8,0,Math.PI*2);ctx.fillStyle=b.col;ctx.fill();}
+        ctx.beginPath();ctx.arc(cue.x,cue.y,7.8,0,Math.PI*2);ctx.fillStyle="#fff";ctx.fill();
+        ctx.strokeStyle="#fde047";ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(cue.x,cue.y);ctx.lineTo(cue.x+Math.cos(aim)*110,cue.y+Math.sin(aim)*110);ctx.stroke();ctx.setLineDash([]);
+        ctx.strokeStyle="#d97706";ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(cue.x-Math.cos(aim)*16,cue.y-Math.sin(aim)*16);ctx.lineTo(cue.x-Math.cos(aim)*110,cue.y-Math.sin(aim)*110);ctx.stroke();
+      };
+      c.onpointermove = e => { const r=c.getBoundingClientRect(); aim=Math.atan2((e.clientY-r.top)*(230/r.height)-cue.y,(e.clientX-r.left)*(420/r.width)-cue.x); draw(); };
+      document.getElementById("hitBtn").onclick = () => {
+        const p = Number(document.getElementById("pwr").value)/8;
+        cue.vx = Math.cos(aim)*p; cue.vy = Math.sin(aim)*p;
+        const step = () => {
+          cue.x+=cue.vx; cue.y+=cue.vy; cue.vx*=.98; cue.vy*=.98;
+          if(cue.x<12||cue.x>408)cue.vx*=-.85; if(cue.y<12||cue.y>218)cue.vy*=-.85;
+          for(const b of balls){const dx=b.x-cue.x,dy=b.y-cue.y,d=Math.hypot(dx,dy);if(d<15.6){b.vx=(dx/d)*Math.hypot(cue.vx,cue.vy);b.vy=(dy/d)*Math.hypot(cue.vx,cue.vy);cue.vx*=-.3;cue.vy*=-.3;}b.x=(b.x+(b.vx||0));b.y=(b.y+(b.vy||0));b.vx=(b.vx||0)*.97;b.vy=(b.vy||0)*.97;}
+          draw(); if(Math.hypot(cue.vx,cue.vy)>.25) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      };
+      draw();
+    }
+
+    function runChess(box) {
+      const init = [["♜","♞","♝","♛","♚","♝","♞","♜"],Array(8).fill("♟"),Array(8).fill(""),Array(8).fill(""),Array(8).fill(""),Array(8).fill(""),Array(8).fill("♙"),["♖","♘","♗","♕","♔","♗","♘","♖"]];
+      let b = init.map(r=>[...r]), sel = null, turn = "W";
+      const render = () => {
+        box.innerHTML = `<div style="font-size:12px;margin-bottom:6px">Turn: <b>${turn}</b></div><div class="chess8">${b.flatMap((row,r)=>row.map((p,c)=>`<div class="sq ${(r+c)%2?'d':'l'} ${sel&&sel[0]===r&&sel[1]===c?'sel':''}" onclick="window._ch(${r},${c})">${p}</div>`)).join("")}</div>`;
+      };
+      window._ch = (r,c) => {
+        if(!sel){if(b[r][c])sel=[r,c];}
+        else{if(sel[0]!==r||sel[1]!==c){b[r][c]=b[sel[0]][sel[1]];b[sel[0]][sel[1]]="";turn=turn==="W"?"B":"W";}sel=null;}
+        render();
+      };
+      render();
+    }
+
+    function runLudo(box) {
+      const pCount = subMode==="4P"?4:2, pos = Array(pCount).fill(0), cols=["#ef4444","#eab308","#22c55e","#3b82f6"];
+      let turn = 0, last = 1;
+      const render = () => {
+        let cells = "";
+        for(let i=0;i<225;i++){
+          const r=Math.floor(i/15), c=i%15;
+          let bg = "#f8fafc";
+          if(r<6&&c<6)bg="#fecaca"; else if(r<6&&c>8)bg="#fef08a"; else if(r>8&&c<6)bg="#bbf7d0"; else if(r>8&&c>8)bg="#bfdbfe";
+          const tok = pos.map((p,idx)=>p===i?`<span class="tok" style="background:${cols[idx]}"></span>`:"").join("");
+          cells += `<div class="lcell" style="background:${bg}">${tok}</div>`;
+        }
+        box.innerHTML = `<div class="ludo15">${cells}</div><div class="bar-row"><button class="btn gold sm" onclick="const d=Math.floor(Math.random()*6)+1;last=d;pos[turn]=(pos[turn]+d)%225;turn=(turn+1)%${pCount};render()">Roll Dice (${last})</button><span style="font-size:12px">Turn: P${turn+1}</span></div>`;
+      };
+      render();
+    }
+
+    function runCarrom(box) {
+      let pos = 50, pwr = 50, sc = 0;
+      const render = () => {
+        box.innerHTML = `<div style="position:relative;aspect-ratio:1;background:#f3d5a5;border:10px solid #5c3317;border-radius:16px">
+          <div style="position:absolute;left:${pos}%;bottom:12%;transform:translate(-50%,0);width:22px;height:22px;border-radius:50%;background:#38bdf8;border:2px solid #fff"></div>
+          <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:18px;height:18px;border-radius:50%;background:#dc2626"></div>
+        </div>
+        <div class="bar-row"><input type="range" min="15" max="85" value="${pos}" oninput="pos=Number(this.value);render()"><button class="btn gold sm" onclick="sc+=10;alert('Shot! Score: '+sc)">SHOOT</button></div>`;
+      };
+      window.pos = pos; render();
+    }
+
+    function runBankroll(box) {
+      let cash = [1500,1500,1500,1500], turn = 0;
+      const render = () => {
+        box.innerHTML = `<div style="font-size:12px;margin-bottom:8px">${cash.map((v,i)=>`P${i+1}: <b>$${v}</b>`).join(" · ")}</div>
+        <button class="btn gold sm" onclick="const d=Math.floor(Math.random()*6)+1;cash[turn]+=d*50;turn=(turn+1)%4;render()">Roll &amp; Collect</button>`;
+      };
+      render();
+    }
+
+    function runBowling(box) {
+      let frame = 1, score = 0;
+      const render = () => {
+        box.innerHTML = `<div style="text-align:center;padding:14px"><div style="font-size:13px">Frame ${frame} · Score: <b>${score}</b></div><br>
+        <button class="btn gold sm" onclick="const h=Math.floor(Math.random()*11);score+=h;frame=frame>=10?1:frame+1;render()">Swipe Bowl</button></div>`;
+      };
+      render();
+    }
+
+    function runSpy(box) {
+      const role = subMode==="Wordless" ? "Wordless Spy (No word — bluff!)" : "Civilian Word: Cricket";
+      box.innerHTML = `<div style="text-align:center;padding:18px"><b>${role}</b><br><br><button class="btn sm" onclick="alert('Clue submitted & voting open!')">Submit Clue</button></div>`;
+    }
+
+    function runHide(box) {
+      let hiders = 6, radar = 0;
+      const render = () => {
+        box.innerHTML = `<div style="text-align:center;padding:14px">Role: Seeker · Hiders Left: <b>${hiders}</b><br><br>
+        <button class="btn sm" onclick="radar=5;alert('Radar ON 5s')">Radar (R)</button>
+        <button class="btn gold sm" onclick="if(hiders>0)hiders--;render()">Punch (F)</button></div>`;
+      };
+      render();
+    }
+  </script>
+</body>
+</html>
