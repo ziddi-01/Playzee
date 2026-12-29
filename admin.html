@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PlayZee - Super Admin Panel v4 (Secured)</title>
+  <title>PlayZee - Super Admin Panel v4 (Secured + Staff Gifts)</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -98,7 +98,8 @@
       border: 1px solid var(--border); border-radius: 12px; padding: 12px;
       margin-bottom: 10px; background: #faf7ff;
     }
-    .gift-row { display: flex; gap: 12px; align-items: center; }
+    .gift-row { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+    .gift-left { display: flex; gap: 12px; align-items: center; }
     .gift-thumb { width: 52px; height: 52px; border-radius: 10px; object-fit: cover; border: 1px solid #ddd; background: #fff; }
     .badge {
       display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
@@ -122,16 +123,16 @@
 </head>
 <body>
 
-  <!-- ADMIN LOGIN SCREEN -->
+  <!-- ADMIN / STAFF LOGIN SCREEN -->
   <div id="loginScreen">
     <div class="login-card">
       <h1>PlayZee Admin Login</h1>
-      <p>Sirf authorized admin hi is panel ko khol sakta hai.</p>
-      <label>Admin Email</label>
+      <p>Super Admin ya authorized Gift Staff login karein.</p>
+      <label>Email</label>
       <input id="loginEmail" type="email" placeholder="admin@email.com" />
       <label>Password</label>
       <input id="loginPass" type="password" placeholder="Enter password" />
-      <button class="btn full" onclick="adminLogin()">Login to Super Admin</button>
+      <button class="btn full" onclick="adminLogin()">Login to Panel</button>
       <div id="loginErr" class="login-err"></div>
     </div>
   </div>
@@ -144,19 +145,19 @@
         <div id="adminEmailLabel" style="font-size:11.5px;opacity:0.9;">Live Rates + Secured Control</div>
       </div>
       <div class="header-actions">
-        <span class="status-pill">Live Connected</span>
+        <span id="rolePill" class="status-pill">Live Connected</span>
         <button class="logout-btn" onclick="adminLogout()">Logout</button>
       </div>
     </header>
 
     <div class="tabs">
-      <button class="tab-btn active" onclick="openTab('topup', this)">Top-Up, VIP &amp; Rates</button>
-      <button class="tab-btn" onclick="openTab('theme', this)">Theme &amp; Design</button>
-      <button class="tab-btn" onclick="openTab('gifts', this)">Gift Cards</button>
-      <button class="tab-btn" onclick="openTab('events', this)">Events</button>
-      <button class="tab-btn" onclick="openTab('titles', this)">Titles &amp; Badges</button>
-      <button class="tab-btn" onclick="openTab('moments', this)">Server Moments</button>
-      <button class="tab-btn" onclick="openTab('sysmsg', this)">System &amp; Red Packet</button>
+      <button class="tab-btn active" data-tab="topup" onclick="openTab('topup', this)">Top-Up, VIP &amp; Rates</button>
+      <button class="tab-btn" data-tab="theme" onclick="openTab('theme', this)">Theme &amp; Design</button>
+      <button class="tab-btn" data-tab="gifts" onclick="openTab('gifts', this)">Gift Cards</button>
+      <button class="tab-btn" data-tab="events" onclick="openTab('events', this)">Events</button>
+      <button class="tab-btn" data-tab="titles" onclick="openTab('titles', this)">Titles &amp; Badges</button>
+      <button class="tab-btn" data-tab="moments" onclick="openTab('moments', this)">Server Moments</button>
+      <button class="tab-btn" data-tab="sysmsg" onclick="openTab('sysmsg', this)">System &amp; Red Packet</button>
     </div>
 
     <!-- 1. TOP-UP, VIP, RED PACKET RATES & QR -->
@@ -170,7 +171,6 @@
         <button class="btn" onclick="saveQR()">Save QR Settings</button>
       </div>
 
-      <!-- GOLD COIN RATE MANAGER -->
       <div class="card">
         <h2>Gold Coin Packs (Live Rate Control)</h2>
         <div class="row3">
@@ -182,7 +182,6 @@
         <div id="coinPacksBox" style="margin-top:12px;">Loading...</div>
       </div>
 
-      <!-- VIP RATE MANAGER -->
       <div class="card">
         <h2>VIP Plans (Live Rate Control)</h2>
         <div class="row3">
@@ -194,7 +193,6 @@
         <div id="vipPlansBox" style="margin-top:12px;">Loading...</div>
       </div>
 
-      <!-- RED PACKET RATE MANAGER -->
       <div class="card">
         <h2>Red Packet Packs (Live Rate Control)</h2>
         <div class="row3">
@@ -254,10 +252,68 @@
       </div>
     </section>
 
-    <!-- 3. GIFT CARDS -->
+    <!-- 3. GIFT CARDS (WORKER UPLOAD + CATALOG SYNC + LEGACY GIFTS) -->
     <section id="tab-gifts" class="panel">
       <div class="card">
-        <h2>Upload Virtual Gift (Transparent MP4 + Thumbnail)</h2>
+        <h2>Worker Gift Uploader (Direct File → gift-assets &amp; gifts_catalog)</h2>
+        <div class="row3">
+          <div>
+            <label>Gift Name</label>
+            <input id="catalogGiftName" placeholder="e.g. Royal Rose" />
+          </div>
+          <div>
+            <label>Category</label>
+            <select id="catalogCategory">
+              <option value="Voice Gift">Voice Gift</option>
+              <option value="Auction Gift">Auction Gift</option>
+              <option value="Event Gift">Event Gift</option>
+              <option value="VIP Gift">VIP Gift</option>
+            </select>
+          </div>
+          <div>
+            <label>Coin Price (Gold)</label>
+            <input id="catalogPrice" type="number" value="100" oninput="syncCatalogCharm()" />
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label>Charm Value (Min 25% Rule Auto)</label>
+            <input id="catalogCharm" type="number" value="25" />
+          </div>
+          <div>
+            <label>Background Mode</label>
+            <select id="catalogBgMode">
+              <option value="none">None (Transparent)</option>
+              <option value="green">Green Screen (#00FF00 / #00B140)</option>
+              <option value="black">Black Background (Screen Blend)</option>
+              <option value="white">White Background (Multiply Blend)</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label>Thumbnail File (PNG / WebP / JPG)</label>
+            <input id="catalogThumbFile" type="file" accept="image/*" />
+          </div>
+          <div>
+            <label>Animation File (MP4 / WebM / GIF / Lottie JSON)</label>
+            <input id="catalogMediaFile" type="file" accept="video/*,image/*,.json" />
+          </div>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;margin-top:12px;">
+          <input id="catalogRewardOnly" type="checkbox" style="width:auto;" />
+          Reward Only (Package item)
+        </label>
+        <button id="uploadCatalogBtn" class="btn green" onclick="uploadGiftCatalog()">Upload &amp; Publish to Voice Room</button>
+      </div>
+
+      <div class="card">
+        <h2>Voice Room Gifts Catalog (gifts_catalog)</h2>
+        <div id="giftsCatalogList">Loading...</div>
+      </div>
+
+      <div class="card">
+        <h2>Upload Virtual Gift (Legacy URLs → virtual_gifts)</h2>
         <div class="row">
           <div>
             <label>Gift Name</label>
@@ -292,10 +348,10 @@
         </div>
         <label>Event ID (optional)</label>
         <input id="giftEventId" type="number" placeholder="Event ID" />
-        <button class="btn" onclick="addGift()">Upload Gift</button>
+        <button class="btn" onclick="addGift()">Upload Legacy Gift</button>
       </div>
       <div class="card">
-        <h2>All Gifts</h2>
+        <h2>All Legacy Gifts (virtual_gifts)</h2>
         <div id="giftsList">Loading...</div>
       </div>
     </section>
@@ -452,10 +508,10 @@
   <script>
     const SUPABASE_URL = "https://ieqtuiqptyxdneshfeup.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_fyxokvvMWK0fDDBZ2CwbAg_zzlll1_R";
-    // Sirf apna admin email yahan daalein, jaise: ["you@gmail.com"]
     const ALLOWED_ADMIN_EMAILS = [];
 
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    let currentRole = "super_admin";
 
     function toast(msg) {
       const t = document.getElementById("toast");
@@ -470,19 +526,37 @@
       el.style.display = "block";
     }
 
-    function isAllowedAdmin(email) {
-      if (!ALLOWED_ADMIN_EMAILS.length) return true;
-      return ALLOWED_ADMIN_EMAILS.map(e => e.toLowerCase()).includes((email || "").toLowerCase());
+    async function resolveRole(email) {
+      const clean = (email || "").toLowerCase();
+      const { data } = await sb.from("staff_roles").select("role").eq("email", clean).maybeSingle();
+      if (data?.role) return data.role;
+      if (!ALLOWED_ADMIN_EMAILS.length) return "super_admin";
+      return ALLOWED_ADMIN_EMAILS.map(e => e.toLowerCase()).includes(clean) ? "super_admin" : null;
+    }
+
+    function applyRoleTabs(role) {
+      const staffOnly = role === "gift_staff";
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        const tab = btn.dataset.tab;
+        btn.style.display = (staffOnly && tab !== "gifts") ? "none" : "inline-block";
+        btn.classList.toggle("active", staffOnly ? tab === "gifts" : tab === "topup");
+      });
+      document.querySelectorAll(".panel").forEach(p => {
+        p.classList.toggle("active", staffOnly ? p.id === "tab-gifts" : p.id === "tab-topup");
+      });
     }
 
     async function checkSession() {
       const { data: { session } } = await sb.auth.getSession();
-      if (session && isAllowedAdmin(session.user.email)) {
-        openAdminUI(session.user.email);
-      } else {
-        document.getElementById("loginScreen").style.display = "flex";
-        document.getElementById("adminApp").style.display = "none";
+      if (session?.user?.email) {
+        const role = await resolveRole(session.user.email);
+        if (role) {
+          openAdminUI(session.user.email, role);
+          return;
+        }
       }
+      document.getElementById("loginScreen").style.display = "flex";
+      document.getElementById("adminApp").style.display = "none";
     }
 
     async function adminLogin() {
@@ -490,21 +564,16 @@
       const password = document.getElementById("loginPass").value;
       document.getElementById("loginErr").style.display = "none";
 
-      if (!email || !password) {
-        showLoginError("Email aur password dono daalein.");
-        return;
-      }
+      if (!email || !password) return showLoginError("Email aur password dono daalein.");
       const { data, error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) {
-        showLoginError("Login failed: " + error.message);
-        return;
-      }
-      if (!isAllowedAdmin(data.user.email)) {
+      if (error) return showLoginError("Login failed: " + error.message);
+
+      const role = await resolveRole(data.user.email);
+      if (!role) {
         await sb.auth.signOut();
-        showLoginError("Access denied: Ye admin email allowed nahi hai.");
-        return;
+        return showLoginError("Access denied: Ye admin/staff email allowed nahi hai.");
       }
-      openAdminUI(data.user.email);
+      openAdminUI(data.user.email, role);
     }
 
     async function adminLogout() {
@@ -514,11 +583,16 @@
       toast("Logged out");
     }
 
-    function openAdminUI(email) {
+    function openAdminUI(email, role) {
+      currentRole = role;
       document.getElementById("loginScreen").style.display = "none";
       document.getElementById("adminApp").style.display = "block";
-      document.getElementById("adminEmailLabel").textContent = "Admin: " + email;
-      loadAllData();
+      document.getElementById("adminEmailLabel").textContent = "User: " + email;
+      document.getElementById("rolePill").textContent = role === "gift_staff" ? "Gift Staff" : "Super Admin";
+      applyRoleTabs(role);
+      loadGiftsCatalog();
+      loadGifts();
+      if (role === "super_admin") loadAllData();
     }
 
     function loadAllData() {
@@ -527,16 +601,103 @@
       loadVipPlans();
       loadRedPacketPacks();
       loadRequests();
-      loadGifts();
       loadEvents();
       loadMoments();
     }
 
     function openTab(name, btn) {
+      if (currentRole === "gift_staff" && name !== "gifts") return;
       document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
       document.getElementById("tab-" + name).classList.add("active");
       btn.classList.add("active");
+    }
+
+    function syncCatalogCharm() {
+      const price = Number(document.getElementById("catalogPrice").value || 0);
+      document.getElementById("catalogCharm").value = Math.max(1, Math.round(price * 0.25));
+    }
+
+    async function uploadToGiftAssets(file, folder) {
+      const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+      const path = `${folder}/${Date.now()}_${cleanName}`;
+      const { error } = await sb.storage.from("gift-assets").upload(path, file, { upsert: false });
+      if (error) throw error;
+      const { data } = sb.storage.from("gift-assets").getPublicUrl(path);
+      return data.publicUrl;
+    }
+
+    async function uploadGiftCatalog() {
+      const btn = document.getElementById("uploadCatalogBtn");
+      const name = document.getElementById("catalogGiftName").value.trim();
+      const category = document.getElementById("catalogCategory").value;
+      const coinPrice = Number(document.getElementById("catalogPrice").value || 0);
+      const charmValue = Number(document.getElementById("catalogCharm").value || Math.max(1, Math.round(coinPrice * 0.25)));
+      const bgMode = document.getElementById("catalogBgMode").value;
+      const isRewardOnly = document.getElementById("catalogRewardOnly").checked;
+      const thumbFile = document.getElementById("catalogThumbFile").files[0];
+      const mediaFile = document.getElementById("catalogMediaFile").files[0];
+
+      if (!name || !coinPrice) return toast("Gift name aur coin price zaroori hai");
+      if (!thumbFile && !mediaFile) return toast("Thumbnail ya animation file select karein");
+
+      btn.disabled = true;
+      btn.textContent = "Uploading...";
+      try {
+        const thumbUrl = thumbFile ? await uploadToGiftAssets(thumbFile, "thumbnails") : "";
+        const mediaUrl = mediaFile ? await uploadToGiftAssets(mediaFile, "animations") : thumbUrl;
+        const { error } = await sb.from("gifts_catalog").insert({
+          name,
+          category,
+          coin_price: coinPrice,
+          charm_value: charmValue,
+          thumbnail_url: thumbUrl || mediaUrl,
+          media_url: mediaUrl || thumbUrl,
+          bg_mode: bgMode,
+          is_reward_only: isRewardOnly,
+          is_active: true
+        });
+        if (error) throw error;
+        toast("Gift published to Voice Room!");
+        document.getElementById("catalogGiftName").value = "";
+        document.getElementById("catalogThumbFile").value = "";
+        document.getElementById("catalogMediaFile").value = "";
+        loadGiftsCatalog();
+      } catch (err) {
+        toast("Error: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Upload & Publish to Voice Room";
+      }
+    }
+
+    async function loadGiftsCatalog() {
+      const box = document.getElementById("giftsCatalogList");
+      const { data, error } = await sb.from("gifts_catalog").select("*").order("id", { ascending: false });
+      if (error) return box.innerHTML = `<p style="color:#dc2626;font-size:13px;">${error.message}</p>`;
+      if (!data?.length) return box.innerHTML = `<p style="color:#6b538c;font-size:13px;">Abhi koi gift catalog mein nahi hai.</p>`;
+      box.innerHTML = data.map(g => `
+        <div class="item gift-row">
+          <div class="gift-left">
+            <img class="gift-thumb" src="${g.thumbnail_url || g.media_url}" onerror="this.style.display='none'" />
+            <div>
+              <strong>${g.name}</strong> · ${g.coin_price} Gold · +${g.charm_value} Charm
+              <span class="badge">${g.category || "Voice Gift"}</span>
+              <span class="badge ${g.is_active ? "approved" : "pending"}">${g.is_active ? "Active" : "Hidden"}</span>
+              ${g.is_reward_only ? `<span class="badge vip">Package Reward</span>` : ""}
+            </div>
+          </div>
+          <button class="btn sm ${g.is_active ? "red" : "green"}" onclick="toggleCatalogGift(${g.id}, ${!g.is_active})">
+            ${g.is_active ? "Hide" : "Activate"}
+          </button>
+        </div>
+      `).join("");
+    }
+
+    async function toggleCatalogGift(id, nextState) {
+      const { error } = await sb.from("gifts_catalog").update({ is_active: nextState }).eq("id", id);
+      toast(error ? error.message : (nextState ? "Gift Activated" : "Gift Hidden"));
+      loadGiftsCatalog();
     }
 
     function updateTitlePreview() {
@@ -575,7 +736,6 @@
       toast(error ? "Error: " + error.message : "QR Settings Saved!");
     }
 
-    // --- GOLD COIN PACKS ---
     async function loadCoinPacks() {
       const { data } = await sb.from("coin_packs").select("*").order("price_inr");
       const box = document.getElementById("coinPacksBox");
@@ -596,7 +756,7 @@
       const name = document.getElementById("cpName").value.trim();
       const coins = Number(document.getElementById("cpCoins").value);
       const price_inr = Number(document.getElementById("cpPrice").value);
-      if (!name || !coins || !price_inr) { toast("Fill name, coins & price"); return; }
+      if (!name || !coins || !price_inr) return toast("Fill name, coins & price");
       const { error } = await sb.from("coin_packs").insert({ name, coins, price_inr });
       toast(error ? "Error: " + error.message : "Gold Pack Added!");
       loadCoinPacks();
@@ -615,7 +775,6 @@
       loadCoinPacks();
     }
 
-    // --- VIP PLANS ---
     async function loadVipPlans() {
       const { data } = await sb.from("vip_plans").select("*").order("months");
       const box = document.getElementById("vipPlansBox");
@@ -636,7 +795,7 @@
       const name = document.getElementById("vpName").value.trim();
       const months = Number(document.getElementById("vpMonths").value);
       const price_inr = Number(document.getElementById("vpPrice").value);
-      if (!name || !months || !price_inr) { toast("Fill name, months & price"); return; }
+      if (!name || !months || !price_inr) return toast("Fill name, months & price");
       const { error } = await sb.from("vip_plans").insert({ name, months, price_inr });
       toast(error ? "Error: " + error.message : "VIP Plan Added!");
       loadVipPlans();
@@ -655,7 +814,6 @@
       loadVipPlans();
     }
 
-    // --- RED PACKET PACKS ---
     async function loadRedPacketPacks() {
       const { data } = await sb.from("red_packet_packs").select("*").order("price_inr");
       const box = document.getElementById("rpPacksBox");
@@ -676,7 +834,7 @@
       const name = document.getElementById("rppName").value.trim();
       const gold_amount = Number(document.getElementById("rppGold").value);
       const price_inr = Number(document.getElementById("rppPrice").value);
-      if (!name || !gold_amount || !price_inr) { toast("Fill name, gold & price"); return; }
+      if (!name || !gold_amount || !price_inr) return toast("Fill name, gold & price");
       const { error } = await sb.from("red_packet_packs").insert({ name, gold_amount, price_inr });
       toast(error ? "Error: " + error.message : "Red Packet Pack Added!");
       loadRedPacketPacks();
@@ -739,7 +897,7 @@
         toast("VIP Activated!");
       } else {
         const { error } = await sb.rpc("approve_coin_request", { req_id: id, worker_name: "Admin" });
-        if (error) { toast("Error: " + error.message); return; }
+        if (error) return toast("Error: " + error.message);
         toast("Coins Credited!");
       }
       loadRequests();
@@ -768,15 +926,17 @@
     async function loadGifts() {
       const { data } = await sb.from("virtual_gifts").select("*").order("id", { ascending: false });
       const box = document.getElementById("giftsList");
-      if (!data || !data.length) { box.innerHTML = "<p style='color:#6b538c;font-size:13px;'>No gifts yet.</p>"; return; }
+      if (!data || !data.length) { box.innerHTML = "<p style='color:#6b538c;font-size:13px;'>No legacy gifts yet.</p>"; return; }
       box.innerHTML = data.map(g => `
         <div class="item gift-row">
-          <img class="gift-thumb" src="${g.thumbnail_url || g.media_url}" onerror="this.style.display='none'" />
-          <div>
-            <strong>${g.name}</strong> — ${g.coin_price} coins
-            <span class="badge">${g.bg_mode || 'none'} BG</span>
-            ${g.is_reward_only ? `<span class="badge vip">Package Reward</span>` : ""}
-            <div style="font-size:11px;color:#6b538c;">ID: ${g.id}</div>
+          <div class="gift-left">
+            <img class="gift-thumb" src="${g.thumbnail_url || g.media_url}" onerror="this.style.display='none'" />
+            <div>
+              <strong>${g.name}</strong> — ${g.coin_price} coins
+              <span class="badge">${g.bg_mode || 'none'} BG</span>
+              ${g.is_reward_only ? `<span class="badge vip">Package Reward</span>` : ""}
+              <div style="font-size:11px;color:#6b538c;">ID: ${g.id}</div>
+            </div>
           </div>
         </div>
       `).join("");
@@ -831,7 +991,7 @@
 
     async function autoAwardRichieRich() {
       const { data } = await sb.from("users").select("id, display_name, total_topup_inr").order("total_topup_inr", { ascending: false }).limit(1);
-      if (!data || !data.length) { toast("No users found"); return; }
+      if (!data || !data.length) return toast("No users found");
       const u = data[0];
       await sb.from("user_titles").insert({
         user_id: u.id, title_text: "RICHIE RICH", text_color: "#fbbf24", glow_color: "#f59e0b",
@@ -843,7 +1003,7 @@
     async function autoAwardOverload(type) {
       const col = type === "vip" ? "vip_score" : "popularity_score";
       const { data } = await sb.from("users").select("id, display_name, avatar_url").order(col, { ascending: false }).limit(1);
-      if (!data || !data.length) { toast("No users found"); return; }
+      if (!data || !data.length) return toast("No users found");
       const u = data[0];
       await sb.from("user_titles").insert({
         user_id: u.id, title_text: "OVERLOAD", text_color: "#e879f9", glow_color: "#a855f7",
