@@ -75,6 +75,15 @@
       display: none; align-items: center; gap: 8px; border: 1.5px solid #fff;
     }
     #floatingRoomRibbon .pfp { width: 32px; height: 32px; border-radius: 50%; background: #fff; color: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: 900; }
+    .pz-owner-partner-row { display:flex; align-items:center; justify-content:center; gap:14px; padding:8px 12px; }
+.pz-intimacy-link { position:relative; display:inline-flex; align-items:center; justify-content:center; min-width:68px; height:28px; color:#ff4d8d; font-size:16px; font-weight:800; }
+.pz-intimacy-link::before { content:""; position:absolute; left:0; right:0; height:2px; background:linear-gradient(90deg,rgba(255,77,141,.15),#ff4d8d,rgba(255,77,141,.15)); }
+.pz-heart-beat { position:relative; z-index:1; padding:0 6px; background:rgba(34,16,62,.85); border-radius:999px; animation:pzHeartbeat 1.25s ease-in-out infinite; }
+@keyframes pzHeartbeat { 0%,100%{transform:scale(1)} 18%{transform:scale(1.28)} 36%{transform:scale(.96)} 54%{transform:scale(1.2)} }
+.pz-bottom-bar { position:fixed; left:0; right:0; bottom:0; z-index:900; display:flex; align-items:center; gap:8px; padding:10px 12px; background:rgba(20,10,38,.92); backdrop-filter:blur(12px); border-top:1px solid rgba(255,255,255,.12); }
+.pz-ctrl-btn { width:40px; height:40px; flex:0 0 40px; border-radius:999px; border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.1); color:#fff; font-size:18px; display:grid; place-items:center; cursor:pointer; }
+.pz-ctrl-btn.active { background:linear-gradient(135deg,#7c3aed,#ec4899); border-color:transparent; }
+.pz-chat-input { flex:1; min-width:0; height:38px; padding:0 14px; border-radius:999px; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.08); color:#fff; font-size:13px; outline:none; }
     #floatingRoomRibbon .close-rib { background: rgba(0,0,0,0.3); border: none; color: #fff; width: 20px; height: 20px; border-radius: 50%; font-weight: 900; cursor: pointer; }
 
     .screen { display: none; position: relative; z-index: 1; padding: 14px 14px 98px; min-height: 100vh; }
@@ -530,6 +539,16 @@
       <div class="rate-card"><strong>Zade (11204)</strong><button class="btn-pill sm" onclick="this.textContent='Invited ✓'">Invite</button></div>
     </div>
   </div>
+  <div id="pzOwnerPartnerRow" class="pz-owner-partner-row"></div>
+<div id="pzBottomBar" class="pz-bottom-bar">
+  <button id="pzMicBtn" class="pz-ctrl-btn" onclick="toggleMic()">🎙️</button>
+  <button id="pzSpkBtn" class="pz-ctrl-btn" onclick="toggleSpk()">🔊</button>
+  <input id="pzChatInput" class="pz-chat-input" type="text" placeholder="Type...." />
+  <button class="pz-ctrl-btn" onclick="openEmojiModal()">😊</button>
+  <button class="pz-ctrl-btn" onclick="openGiftDrawer()">🎁</button>
+  <button class="pz-ctrl-btn" onclick="openDailyTaskModal()">🧰</button>
+  <button class="pz-ctrl-btn" onclick="toggleFourDotMenu()">⋮⋮</button>
+</div>
   <div id="toast"></div>
 
   <script>
@@ -554,7 +573,20 @@
     function toast(m) { const t = document.getElementById("toast"); t.textContent = m; t.style.display = "block"; clearTimeout(toast._t); toast._t = setTimeout(() => t.style.display = "none", 2200); }
     function openModal(id) { const el = document.getElementById(id); if (el) el.classList.add("open"); }
     function closeModal(id) { const el = document.getElementById(id); if (el) el.classList.remove("open"); }
-
+function renderOwnerPartnerRow({ ownerName, partnerName, showPartnerSeat }) {
+  const wrap = document.getElementById("pzOwnerPartnerRow");
+  if (!wrap) return;
+  const ownerHtml = `<div class="seat"><div class="seat-circle owner-ring ${isMicOn ? "talking" : ""}" data-seat-id="owner">${(ownerName || "O").charAt(0).toUpperCase()}</div><div class="seat-name">${ownerName || "Owner"}</div></div>`;
+  wrap.innerHTML = showPartnerSeat
+    ? `${ownerHtml}<div class="pz-intimacy-link"><span class="pz-heart-beat">♥</span></div><div class="seat" onclick="togglePartnerSeat()"><div class="seat-circle" data-seat-id="partner">${partnerName || "+"}</div><div class="seat-name">${partnerName || "Partner"}</div></div>`
+    : ownerHtml;
+}
+function syncVoiceControlButtons() {
+  const mic = document.getElementById("pzMicBtn");
+  const spk = document.getElementById("pzSpkBtn");
+  if (mic) { mic.classList.toggle("active", Boolean(isMicOn)); mic.textContent = isMicOn ? "🎙️" : "🎤"; }
+  if (spk) { spk.classList.toggle("active", Boolean(isSpkOn)); spk.textContent = isSpkOn ? "🔊" : "🔇"; }
+}
     function applyUserUI() {
       const ch = (currentUser.name || "Z").charAt(0).toUpperCase();
       document.getElementById("homeAvatar").textContent = ch;
